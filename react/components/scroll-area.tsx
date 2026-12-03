@@ -1,29 +1,42 @@
 "use client"
 
-import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// scroll area, the last Base UI imports to go. Same exports, `.ds-scroll-area*`
+// classes, `data-slot`s and `data-orientation`. Not interactive, so it has no
+// agent demo.
+import type * as React from "react"
+import {
+  ScrollArea as ScrollAreaRoot,
+  ScrollAreaCorner,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@ui-sdk/react/scroll-area"
 
 import { cn } from "../lib/utils.js"
+
+type WithClassName<T> = Omit<T, "className"> & { className?: string }
 
 function ScrollArea({
   className,
   children,
   ...props
-}: ScrollAreaPrimitive.Root.Props) {
+}: WithClassName<React.ComponentProps<typeof ScrollAreaRoot>>) {
   return (
-    <ScrollAreaPrimitive.Root
+    <ScrollAreaRoot
       data-slot="scroll-area"
       className={cn("ds-scroll-area", className)}
       {...props}
     >
-      <ScrollAreaPrimitive.Viewport
+      <ScrollAreaViewport
         data-slot="scroll-area-viewport"
         className="ds-scroll-area-viewport"
       >
-        {children}
-      </ScrollAreaPrimitive.Viewport>
+        {children as React.ReactNode}
+      </ScrollAreaViewport>
       <ScrollBar />
-      <ScrollAreaPrimitive.Corner />
-    </ScrollAreaPrimitive.Root>
+      <ScrollAreaCorner />
+    </ScrollAreaRoot>
   )
 }
 
@@ -31,20 +44,20 @@ function ScrollBar({
   className,
   orientation = "vertical",
   ...props
-}: ScrollAreaPrimitive.Scrollbar.Props) {
+}: WithClassName<React.ComponentProps<typeof ScrollAreaScrollbar>>) {
   return (
-    <ScrollAreaPrimitive.Scrollbar
+    <ScrollAreaScrollbar
       data-slot="scroll-area-scrollbar"
       data-orientation={orientation}
       orientation={orientation}
       className={cn("ds-scroll-area-scrollbar", className)}
       {...props}
     >
-      <ScrollAreaPrimitive.Thumb
+      <ScrollAreaThumb
         data-slot="scroll-area-thumb"
         className="ds-scroll-area-thumb"
       />
-    </ScrollAreaPrimitive.Scrollbar>
+    </ScrollAreaScrollbar>
   )
 }
 

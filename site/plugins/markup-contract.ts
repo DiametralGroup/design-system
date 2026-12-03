@@ -71,6 +71,14 @@ export const RUNTIME_DATA_ATTRIBUTES = new Set([
   // off them — the native `:placeholder-shown`/`:read-only` are what css/ uses.
   "data-filled",
   "data-readonly",
+  // UI SDK's scroll-position and image-loading state (ScrollArea, Avatar;
+  // ADR 0004). No rule in css/ keys off them; the buildless markup is static.
+  "data-at-start",
+  "data-at-x-end",
+  "data-at-x-start",
+  "data-at-y-start",
+  "data-overflow-y",
+  "data-loading-status",
   // Generic runtime state a component sets on itself and styles in JS, or
   // identifiers with no styling meaning at all.
   "data-complete",

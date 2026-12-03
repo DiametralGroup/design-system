@@ -1,7 +1,14 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// avatar, the last Base UI imports to go. Same exports, `.ds-avatar*` classes
+// and `data-slot`s. Not interactive, so it has no agent demo.
 import * as React from "react"
-import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar"
+import {
+  Avatar as AvatarRoot,
+  AvatarFallback as AvatarFallbackPrimitive,
+  AvatarImage as AvatarImagePrimitive,
+} from "@ui-sdk/react/avatar"
 
 import { cn } from "../lib/utils.js"
 
@@ -9,11 +16,12 @@ function Avatar({
   className,
   size = "default",
   ...props
-}: AvatarPrimitive.Root.Props & {
+}: Omit<React.ComponentProps<typeof AvatarRoot>, "className"> & {
+  className?: string
   size?: "default" | "sm" | "lg"
 }) {
   return (
-    <AvatarPrimitive.Root
+    <AvatarRoot
       data-slot="avatar"
       data-size={size}
       className={cn("ds-avatar", className)}
@@ -22,9 +30,14 @@ function Avatar({
   )
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+function AvatarImage({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof AvatarImagePrimitive>, "className"> & {
+  className?: string
+}) {
   return (
-    <AvatarPrimitive.Image
+    <AvatarImagePrimitive
       data-slot="avatar-image"
       className={cn("ds-avatar-image", className)}
       {...props}
@@ -35,9 +48,11 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
 function AvatarFallback({
   className,
   ...props
-}: AvatarPrimitive.Fallback.Props) {
+}: Omit<React.ComponentProps<typeof AvatarFallbackPrimitive>, "className"> & {
+  className?: string
+}) {
   return (
-    <AvatarPrimitive.Fallback
+    <AvatarFallbackPrimitive
       data-slot="avatar-fallback"
       className={cn("ds-avatar-fallback", className)}
       {...props}
