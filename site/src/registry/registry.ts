@@ -331,6 +331,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "The page owns the results, so `filter={null}` stops Base UI filtering an already-filtered list. `AutocompleteStatus` is the polite live region for that request's state — it stays mounted and swaps its children, which is what lets a screen reader hear the count settle.",
       },
+      {
+        demo: "autocomplete/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the field by its label with its text, `act()` writes text with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The text is free, so the bridge's `allow` callback refuses any step that writes something other than a known city. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       AutocompleteInput:

@@ -32,6 +32,20 @@ import {
   type ComboboxValueState,
 } from "@ui-sdk/react/combobox"
 
+import {
+  bodyContainer,
+  Collection,
+  GroupItemsContext,
+  labelsOf,
+  mergeRefs,
+  physicalSide,
+  renderEach,
+  useEmptyBridge,
+  useEmptyReporter,
+  useListEmpty,
+  type BaseSide,
+  type ListItems,
+} from "../lib/list-bridge.js"
 import { authorWins } from "../lib/ui-sdk.js"
 import { cn } from "../lib/utils.js"
 import { buttonVariants } from "./button.js"
@@ -46,7 +60,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
 
 /** The collection, as Base UI took it: strings, `{ value, label }` objects,
     or groups of either as `{ value, items }`. */
-export type ComboboxItems = ReadonlyArray<unknown>
+export type ComboboxItems = ListItems
 
 export type ComboboxProps<
   T = any,
@@ -57,38 +71,12 @@ export type ComboboxProps<
   items?: ComboboxItems
 }
 
-type Labelled = { value?: unknown; label?: unknown; items?: unknown }
-
-const isObject = (value: unknown): value is Labelled =>
-  typeof value === "object" && value !== null
-
-const keyOf = (value: unknown) =>
-  isObject(value)
-    ? String(value.value ?? (value as { id?: unknown }).id ?? "")
-    : String(value ?? "")
-
-function labelsOf(items: ComboboxItems | undefined) {
-  const map = new Map<string, string>()
-  const walk = (list: ReadonlyArray<unknown>) => {
-    for (const item of list) {
-      if (isObject(item) && Array.isArray(item.items)) walk(item.items)
-      else if (isObject(item) && typeof item.label === "string")
-        map.set(keyOf(item), item.label)
-    }
-  }
-  if (items) walk(items)
-  return (value: unknown): string | undefined =>
-    isObject(value) && typeof value.label === "string"
-      ? value.label
-      : map.get(keyOf(value))
+type Shared = {
+  items?: ComboboxItems
+  labelOf: (value: unknown) => string | undefined
 }
 
-type Shared = { items?: ComboboxItems; labelOf: (value: unknown) => string | undefined }
-
 const ItemsContext = React.createContext<Shared>({ labelOf: () => undefined })
-const GroupItemsContext = React.createContext<ComboboxItems | undefined>(
-  undefined
-)
 
 function Combobox<T = any, Multiple extends boolean | undefined = false>({
   items,
@@ -119,7 +107,9 @@ type ValueProps = Omit<
 
 function ComboboxValue({ children, ...props }: ValueProps) {
   if (typeof children !== "function")
-    return <ComboboxValuePrimitive {...props}>{children}</ComboboxValuePrimitive>
+    return (
+      <ComboboxValuePrimitive {...props}>{children}</ComboboxValuePrimitive>
+    )
   const render = children as (value: unknown) => React.ReactNode
   return (
     <ComboboxValuePrimitive {...props}>
@@ -216,7 +206,11 @@ function ComboboxInput({
         {...props}
         render={authorWins(
           "input",
-          { "data-slot": "input-group-control", id, disabled: disabled || undefined },
+          {
+            "data-slot": "input-group-control",
+            id,
+            disabled: disabled || undefined,
+          },
           render
         )}
       />
@@ -236,24 +230,17 @@ function ComboboxInput({
   )
 }
 
-/** Reports the empty part's `data-empty` up to the content and list. */
-const EmptyContext = React.createContext<(empty: boolean) => void>(() => {})
-
-type Side = "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"
-
 type ContentProps = Omit<
   React.ComponentProps<typeof ComboboxContentPrimitive>,
   "side" | "anchor"
 > & {
   /** `inline-start`/`inline-end` (Base UI) map to the reading direction. */
-  side?: Side
+  side?: BaseSide
   /** An element, a ref to one (Base UI's `useComboboxAnchor`), or a point. */
   anchor?:
     | React.ComponentProps<typeof ComboboxContentPrimitive>["anchor"]
     | React.RefObject<HTMLElement | null>
 }
-
-const EmptyStateContext = React.createContext(false)
 
 function ComboboxContent({
   className,
@@ -268,56 +255,38 @@ function ComboboxContent({
   container,
   ...props
 }: ContentProps & { "data-slot"?: string }) {
-  const [empty, setEmpty] = React.useState(false)
-  // Base UI portaled the popup to <body>; UI SDK renders it in place (in the
-  // top layer), where a parent's rules, like a Field's `> * { width: 100% }`,
-  // would reach it. Keep it out of them.
-  const into =
-    container ?? (typeof document !== "undefined" ? document.body : undefined)
-  const rtl =
-    typeof document !== "undefined" && document.documentElement.dir === "rtl"
-  const physical =
-    side === "inline-start"
-      ? rtl
-        ? "right"
-        : "left"
-      : side === "inline-end"
-        ? rtl
-          ? "left"
-          : "right"
-        : side
+  const { dataEmpty, wrap } = useEmptyBridge()
   const isRef = !!anchor && typeof anchor === "object" && "current" in anchor
   const resolved = React.useMemo(
     () =>
       isRef
         ? {
             getBoundingClientRect: () =>
-              (anchor as React.RefObject<HTMLElement | null>).current?.getBoundingClientRect() ??
-              new DOMRect(),
+              (
+                anchor as React.RefObject<HTMLElement | null>
+              ).current?.getBoundingClientRect() ?? new DOMRect(),
           }
-        : (anchor as React.ComponentProps<typeof ComboboxContentPrimitive>["anchor"]),
+        : (anchor as React.ComponentProps<
+            typeof ComboboxContentPrimitive
+          >["anchor"]),
     [anchor, isRef]
   )
-  return (
-    <EmptyContext.Provider value={setEmpty}>
-      <EmptyStateContext.Provider value={empty}>
-        <ComboboxContentPrimitive
-          side={physical}
-          sideOffset={sideOffset}
-          align={align}
-          alignOffset={alignOffset}
-          anchor={resolved}
-          container={into}
-          data-chips={!!anchor}
-          data-empty={empty ? "" : undefined}
-          className={cn("ds-combobox-content", className as string)}
-          {...props}
-          render={authorWins("div", { "data-slot": dataSlot }, render)}
-        >
-          {children}
-        </ComboboxContentPrimitive>
-      </EmptyStateContext.Provider>
-    </EmptyContext.Provider>
+  return wrap(
+    <ComboboxContentPrimitive
+      side={physicalSide(side)}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      anchor={resolved}
+      container={container ?? bodyContainer()}
+      data-chips={!!anchor}
+      data-empty={dataEmpty}
+      className={cn("ds-combobox-content", className as string)}
+      {...props}
+      render={authorWins("div", { "data-slot": dataSlot }, render)}
+    >
+      {children}
+    </ComboboxContentPrimitive>
   )
 }
 
@@ -331,23 +300,18 @@ type ListProps = Omit<
 
 function ComboboxList({ className, children, render, ...props }: ListProps) {
   const { items } = React.useContext(ItemsContext)
-  const empty = React.useContext(EmptyStateContext)
   return (
     <ComboboxListPrimitive
-      data-empty={empty ? "" : undefined}
+      data-empty={useListEmpty()}
       className={cn("ds-combobox-list", className as string)}
       {...props}
       render={authorWins("div", { "data-slot": "combobox-list" }, render)}
     >
       {typeof children === "function"
-        ? (items ?? []).map((item, index) => (
-            <React.Fragment key={keyOf(item) || index}>
-              {(children as (item: unknown, index: number) => React.ReactNode)(
-                item,
-                index
-              )}
-            </React.Fragment>
-          ))
+        ? renderEach(
+            items,
+            children as (item: unknown, index: number) => React.ReactNode
+          )
         : children}
     </ComboboxListPrimitive>
   )
@@ -411,71 +375,22 @@ function ComboboxLabel({
 }
 
 /** Renders its group's `items` through a function child (Base UI). */
-function ComboboxCollection({
-  children,
-}: {
-  children: (item: any, index: number) => React.ReactNode
-}) {
-  const items = React.useContext(GroupItemsContext) ?? []
-  return (
-    <>
-      {items.map((item, index) => (
-        <React.Fragment key={keyOf(item) || index}>
-          {children(item, index)}
-        </React.Fragment>
-      ))}
-    </>
-  )
-}
+const ComboboxCollection = Collection
 
 function ComboboxEmpty({
   className,
   ref,
   ...props
 }: React.ComponentProps<typeof ComboboxEmptyPrimitive>) {
-  const report = React.useContext(EmptyContext)
-  const observe = React.useCallback(
-    (el: HTMLDivElement | null) => {
-      if (!el) return
-      const sync = () => report(el.hasAttribute("data-empty"))
-      sync()
-      const observer = new MutationObserver(sync)
-      observer.observe(el, { attributeFilter: ["data-empty"] })
-      return () => {
-        observer.disconnect()
-        report(false)
-      }
-    },
-    [report]
-  )
+  const observe = useEmptyReporter()
   return (
     <ComboboxEmptyPrimitive
       data-slot="combobox-empty"
       className={cn("ds-combobox-empty", className as string)}
       {...props}
-      ref={mergeRefs(ref, observe)}
+      ref={React.useMemo(() => mergeRefs(ref, observe), [ref, observe])}
     />
   )
-}
-
-function mergeRefs<T>(
-  ...refs: Array<React.Ref<T> | ((el: T | null) => void | (() => void)) | undefined>
-) {
-  return (el: T | null) => {
-    const cleanups: Array<() => void> = []
-    for (const ref of refs) {
-      if (typeof ref === "function") {
-        const cleanup = ref(el)
-        if (typeof cleanup === "function") cleanups.push(cleanup)
-      } else if (ref) (ref as React.RefObject<T | null>).current = el
-    }
-    return () => {
-      for (const cleanup of cleanups) cleanup()
-      for (const ref of refs)
-        if (ref && typeof ref !== "function")
-          (ref as React.RefObject<T | null>).current = null
-    }
-  }
 }
 
 function ComboboxSeparator({
@@ -502,7 +417,11 @@ function ComboboxChips({
       {...props}
       render={authorWins(
         "div",
-        { "data-slot": (props as { "data-slot"?: string })["data-slot"] ?? "combobox-chips" },
+        {
+          "data-slot":
+            (props as { "data-slot"?: string })["data-slot"] ??
+            "combobox-chips",
+        },
         render
       )}
     />
@@ -565,7 +484,11 @@ function ComboboxChipsInput({
     <ComboboxInputPrimitive
       className={cn("ds-combobox-chip-input", className as string)}
       {...props}
-      render={authorWins("input", { "data-slot": "combobox-chip-input" }, render)}
+      render={authorWins(
+        "input",
+        { "data-slot": "combobox-chip-input" },
+        render
+      )}
     />
   )
 }

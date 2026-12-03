@@ -227,6 +227,10 @@
         {
           "demo": "autocomplete/async",
           "title": "Server-side search"
+        },
+        {
+          "demo": "autocomplete/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
