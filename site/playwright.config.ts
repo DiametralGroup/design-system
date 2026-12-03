@@ -11,7 +11,8 @@
 
 import { defineConfig } from "@playwright/test"
 
-const PORT = 4173
+// PORT lets parallel worktrees run the suites side by side.
+const PORT = Number(process.env.PORT ?? 4173)
 
 export default defineConfig({
   testDir: "tests",
