@@ -434,6 +434,10 @@
         {
           "demo": "radio-group/basic",
           "title": "Frequency"
+        },
+        {
+          "demo": "radio-group/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

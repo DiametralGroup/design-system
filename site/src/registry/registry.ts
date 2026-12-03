@@ -564,6 +564,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "No `name` passed, so the group generates its own and the arrow keys work.",
       },
+      {
+        demo: "radio-group/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees the group: `snapshot()` reads it by its label with its value and items, `act()` picks an item with `setValue` by its label or value, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses the public option. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A binding has to implement roving `tabindex` across the group's radios (only the checked, or first, item is tab-stoppable), arrow-key navigation that moves both focus and selection between items, and toggling `aria-checked`/`data-checked` on the chosen item while clearing it on the rest. For use in a native form it also needs a hidden input synced to the selected item's value.",

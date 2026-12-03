@@ -28,16 +28,18 @@ test.describe("radio group without an explicit name", () => {
   test("arrow keys move the selection, and only one radio stays checked", async ({
     page,
   }) => {
+    // Since ADR 0004 the focusable radio is UI SDK's role="radio" button; the
+    // native input beside it is hidden and out of the tab order.
     const radios = page
       .locator(".ds-radio-group")
       .first()
-      .locator('input[type="radio"]:not([disabled])')
+      .locator('[role="radio"]:not([disabled])')
 
     await radios.first().focus()
     await page.keyboard.press("ArrowDown")
 
     const checked = await radios.evaluateAll((els) =>
-      els.map((el) => (el as HTMLInputElement).checked)
+      els.map((el) => el.getAttribute("aria-checked") === "true")
     )
     expect(checked.filter(Boolean)).toHaveLength(1)
     // The arrow moved off the first radio rather than being swallowed.

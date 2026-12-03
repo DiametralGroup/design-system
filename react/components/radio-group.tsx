@@ -1,43 +1,83 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// radio group, so the agent bridge can read and set it. Same exports, same
+// `.ds-radio-group*` classes and `data-slot`s, same `data-checked`, same
+// value/defaultValue/onValueChange props.
 import * as React from "react"
-import { Radio as RadioPrimitive } from "@base-ui/react/radio"
-import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
+import {
+  Radio as RadioPrimitive,
+  RadioGroup as RadioGroupPrimitive,
+  RadioIndicator,
+} from "@ui-sdk/react/radio"
 
+import { authorWins, useWrappingLabel } from "../lib/ui-sdk.js"
 import { cn } from "../lib/utils.js"
+
+// DiametralGroup addition: the props types, named for callers.
+export type RadioGroupProps = Omit<
+  React.ComponentProps<typeof RadioGroupPrimitive>,
+  "className"
+> & {
+  className?: string
+  "data-slot"?: string
+}
+
+export type RadioGroupItemProps = Omit<
+  React.ComponentProps<typeof RadioPrimitive>,
+  "className" | "children"
+> & {
+  className?: string
+  children?: React.ReactNode
+  /** Accepted for Base UI compatibility and ignored: the root is a <button>. */
+  nativeButton?: boolean
+  "data-slot"?: string
+}
 
 function RadioGroup({
   className,
   name,
+  render,
+  "data-slot": dataSlot = "radio-group",
   ...props
-}: RadioGroupPrimitive.Props) {
-  // DiametralGroup addition: Base UI's `name` has no default, so every radio
-  // renders name="". Default it to a generated id so a group works natively.
+}: RadioGroupProps) {
+  // DiametralGroup addition: without a `name` the group submits nothing.
+  // Default it to a generated id so a group works in a native form.
   const generatedName = React.useId()
   return (
     <RadioGroupPrimitive
-      data-slot="radio-group"
       name={name ?? generatedName}
       className={cn("ds-radio-group w-full gap-3", className)}
       {...props}
+      render={authorWins("div", { "data-slot": dataSlot }, render)}
     />
   )
 }
 
-function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
+function RadioGroupItem({
+  className,
+  nativeButton: _nativeButton,
+  render,
+  tabIndex,
+  ref,
+  "data-slot": dataSlot = "radio-group-item",
+  ...props
+}: RadioGroupItemProps) {
+  const labelRef = useWrappingLabel<HTMLButtonElement>(props, ref)
   return (
-    <RadioPrimitive.Root
-      data-slot="radio-group-item"
+    <RadioPrimitive
+      ref={labelRef}
       className={cn("peer ds-radio-group-item", className)}
       {...props}
+      render={authorWins("button", { "data-slot": dataSlot, tabIndex }, render)}
     >
-      <RadioPrimitive.Indicator
-        data-slot="radio-group-indicator"
+      <RadioIndicator
         className="ds-radio-group-indicator"
+        render={authorWins("span", { "data-slot": "radio-group-indicator" })}
       >
         <span className="ds-radio-group-dot" />
-      </RadioPrimitive.Indicator>
-    </RadioPrimitive.Root>
+      </RadioIndicator>
+    </RadioPrimitive>
   )
 }
 
