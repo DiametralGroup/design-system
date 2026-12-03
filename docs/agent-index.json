@@ -231,6 +231,10 @@
         {
           "demo": "autocomplete/async",
           "title": "Server-side search"
+        },
+        {
+          "demo": "autocomplete/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -306,6 +310,10 @@
         {
           "demo": "combobox/multiple",
           "title": "Multiple, as chips"
+        },
+        {
+          "demo": "combobox/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1062,6 +1070,10 @@
         {
           "demo": "navigation-menu/in-header",
           "title": "In a site header"
+        },
+        {
+          "demo": "navigation-menu/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -2676,6 +2688,10 @@
         {
           "demo": "toolbar/vertical",
           "title": "Vertical"
+        },
+        {
+          "demo": "toolbar/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
