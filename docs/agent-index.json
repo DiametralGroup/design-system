@@ -3085,6 +3085,10 @@
         {
           "demo": "checkbox/as-cards",
           "title": "As cards"
+        },
+        {
+          "demo": "checkbox/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3114,6 +3118,10 @@
         {
           "demo": "checkbox-group/validation",
           "title": "With validation"
+        },
+        {
+          "demo": "checkbox-group/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

@@ -4018,6 +4018,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A `FieldLabel` that *contains* a `Field` becomes a card: full width, bordered, and tinted on `has-data-checked`.",
       },
+      {
+        demo: "checkbox/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each checkbox by its label and `checked` state, `act()` ticks it with `setChecked`, and `onCheckedChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Legal sign-off\", so that box never moves. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding keeps the `role=\"checkbox\"` span's `data-checked`/`data-indeterminate` (and `aria-checked`) in sync with clicks and keyboard activation, and mirrors that state onto a hidden `input[type=checkbox]` so the value actually submits with the form — the visible span carries no `name` of its own.",
@@ -4053,6 +4059,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "With validation",
         description:
           "`FieldError` renders nothing until it has content, so it can sit in the markup unconditionally, and `aria-invalid` on each box is what carries the destructive border and ring — the group has no invalid state of its own.",
+      },
+      {
+        demo: "checkbox-group/agent",
+        title: "Operated by an agent",
+        description:
+          "The group is one entry in `snapshot()`, named by its label, with its checked values and a `setValue` action that takes the whole list. `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any value that includes \"Public link\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:
