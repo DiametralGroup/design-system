@@ -9,10 +9,8 @@
 // z-index) and renders into <body> (`container`) where Base UI's portal put
 // it. `data-side` names the physical side it landed on (`right`, not
 // `inline-end`); the stylesheet slides the same way for both.
-//
-// Base UI fired an item's `onClick` for Enter and Space too; UI SDK activates
-// an item without a click, through `onSelect`. `onClick` is routed through
-// `onSelect` here so it fires once for a pointer, a key or the agent.
+// An item's `onClick` fires once for a pointer, a key or the agent (see
+// `selectWithClick` in ../lib/menu-slot.ts).
 import * as React from "react"
 import {
   Menu as MenuPrimitive,
@@ -39,6 +37,13 @@ import {
   toSdkSide,
   type PopoverSide,
 } from "../lib/ui-sdk.js"
+import {
+  InMenuGroup as InGroup,
+  selectWithClick,
+  slotted,
+  useItemValue,
+  type CloseCompat,
+} from "../lib/menu-slot.js"
 import { plainTriggerButton } from "../lib/trigger-button.js"
 import { cn } from "../lib/utils.js"
 import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react"
@@ -46,33 +51,6 @@ import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react"
 declareUiSdkLayerFirst()
 
 type Slot = { "data-slot"?: string }
-
-/** UI SDK writes its own `data-slot` (`menu-item`…) after the caller's; put
-    this component's (or the caller's) back on top. Triggers also get Base
-    UI's `data-popup-open` while their menu is open. */
-function slotted<State>(
-  tag: string,
-  slot: string,
-  render?: RenderProp<State>,
-  popupOpen = false
-): RenderProp<State> {
-  return (props, state) =>
-    renderElement(
-      tag,
-      {
-        ...props,
-        "data-slot": slot,
-        ...(popupOpen && (state as { open?: boolean } | undefined)?.open
-          ? { "data-popup-open": "" }
-          : {}),
-      },
-      render,
-      state
-    )
-}
-
-/** `closeOnClick` was Base UI's name for `closeOnSelect`. */
-type CloseCompat = { closeOnClick?: boolean; closeOnSelect?: boolean }
 
 /** Lets Menubar's checkable items keep their own indicator class and slot. */
 type IndicatorCompat = {
@@ -160,9 +138,6 @@ function DropdownMenuContent({
   )
 }
 
-/** Whether a label sits in a group (or radio group) it can name. */
-const InGroup = React.createContext(false)
-
 function DropdownMenuGroup({
   render,
   "data-slot": slot = "dropdown-menu-group",
@@ -245,14 +220,7 @@ function DropdownMenuItem({
       destructive={variant === "destructive"}
       closeOnSelect={closeOnSelect}
       className={cn("ds-dropdown-menu-item", className)}
-      onSelect={
-        onClick
-          ? (event: Event) => {
-              onClick(event)
-              return onSelect?.(event)
-            }
-          : onSelect
-      }
+      onSelect={selectWithClick(onClick, onSelect)}
       {...props}
       render={slotted("div", slot, render)}
     />
@@ -314,12 +282,6 @@ function DropdownMenuSubContent({
       {...props}
     />
   )
-}
-
-/** Base UI's checkbox item needed no `value`; UI SDK keys it by one. */
-function useItemValue(value: string | undefined) {
-  const id = React.useId()
-  return value ?? id
 }
 
 type CheckboxItemProps = Omit<

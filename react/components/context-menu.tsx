@@ -1,33 +1,105 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK's menu (with its context-menu
+// trigger) rather than incoming's Base UI context menu, so the agent bridge
+// can read it. Same exports, same `.ds-context-menu-*` classes and
+// `data-slot`s, same `data-open`/`data-closed`/`data-side`/`data-disabled`/
+// `data-popup-open`. UI SDK has no Positioner or Portal part: the content
+// positions itself at the pointer in the top layer (the
+// `.ds-context-menu-positioner` wrapper is gone; it only carried a z-index)
+// and renders into <body> (`container`) where Base UI's portal put it. An
+// item's `onClick` fires once for a pointer, a key or the agent (see
+// `selectWithClick` in ../lib/menu-slot.ts).
 import * as React from "react"
-import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
+import {
+  Menu as MenuPrimitive,
+  MenuCheckboxItem as MenuCheckboxItemPrimitive,
+  MenuContent as MenuContentPrimitive,
+  MenuContextTrigger as MenuContextTriggerPrimitive,
+  MenuGroup as MenuGroupPrimitive,
+  MenuGroupLabel as MenuGroupLabelPrimitive,
+  MenuItem as MenuItemPrimitive,
+  MenuItemIndicator as MenuItemIndicatorPrimitive,
+  MenuRadioGroup as MenuRadioGroupPrimitive,
+  MenuRadioItem as MenuRadioItemPrimitive,
+  MenuSeparator as MenuSeparatorPrimitive,
+  MenuSub as MenuSubPrimitive,
+  MenuSubTrigger as MenuSubTriggerPrimitive,
+  type MenuProps,
+  type MenuSubProps,
+} from "@ui-sdk/react/menu"
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive"
 
+import {
+  InMenuGroup,
+  selectWithClick,
+  slotted,
+  useItemValue,
+  type CloseCompat,
+} from "../lib/menu-slot.js"
+import {
+  bodyContainer,
+  declareUiSdkLayerFirst,
+  toSdkSide,
+  type PopoverSide,
+} from "../lib/ui-sdk.js"
 import { cn } from "../lib/utils.js"
 import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react"
 
-function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
-}
+declareUiSdkLayerFirst()
 
-function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props) {
-  return (
-    <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
-  )
-}
+type Slot = { "data-slot"?: string }
 
-function ContextMenuTrigger({
-  className,
+function ContextMenu({
+  container,
+  "data-slot": _slot,
   ...props
-}: ContextMenuPrimitive.Trigger.Props) {
+}: MenuProps & Slot) {
   return (
-    <ContextMenuPrimitive.Trigger
-      data-slot="context-menu-trigger"
-      className={cn("ds-context-menu-trigger", className)}
+    <MenuPrimitive
+      container={container === undefined ? bodyContainer() : container}
       {...props}
     />
   )
 }
+
+/** UI SDK has no portal part (the content renders into <body> by itself);
+    kept so compositions written against Base UI still render. */
+function ContextMenuPortal({
+  children,
+}: {
+  children?: React.ReactNode
+  container?: unknown
+  keepMounted?: boolean
+} & Slot) {
+  return <>{children}</>
+}
+
+function ContextMenuTrigger({
+  className,
+  render,
+  "data-slot": slot = "context-menu-trigger",
+  ...props
+}: Omit<React.ComponentProps<typeof MenuContextTriggerPrimitive>, "className"> &
+  Slot & { className?: string }) {
+  return (
+    <MenuContextTriggerPrimitive
+      className={cn("ds-context-menu-trigger", className)}
+      {...props}
+      render={slotted("div", slot, render, true)}
+    />
+  )
+}
+
+type ContentProps = Omit<
+  React.ComponentProps<typeof MenuContentPrimitive>,
+  "className" | "side" | "children"
+> &
+  Slot & {
+    className?: string
+    side?: PopoverSide
+    children?: React.ReactNode
+  }
 
 function ContextMenuContent({
   className,
@@ -35,50 +107,67 @@ function ContextMenuContent({
   alignOffset = 4,
   side = "inline-end",
   sideOffset = 0,
+  render,
+  "data-slot": slot = "context-menu-content",
   ...props
-}: ContextMenuPrimitive.Popup.Props &
-  Pick<
-    ContextMenuPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+}: ContentProps) {
   return (
-    <ContextMenuPrimitive.Portal>
-      <ContextMenuPrimitive.Positioner
-        className="ds-context-menu-positioner"
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-      >
-        <ContextMenuPrimitive.Popup
-          data-slot="context-menu-content"
-          className={cn("ds-context-menu-content", className)}
-          {...props}
-        />
-      </ContextMenuPrimitive.Positioner>
-    </ContextMenuPrimitive.Portal>
+    <MenuContentPrimitive
+      align={align}
+      alignOffset={alignOffset}
+      side={toSdkSide(side)}
+      sideOffset={sideOffset}
+      className={cn("ds-context-menu-content", className)}
+      {...props}
+      render={slotted("div", slot, render)}
+    />
   )
 }
 
-function ContextMenuGroup({ ...props }: ContextMenuPrimitive.Group.Props) {
+function ContextMenuGroup({
+  render,
+  "data-slot": slot = "context-menu-group",
+  ...props
+}: React.ComponentProps<typeof MenuGroupPrimitive> & Slot) {
   return (
-    <ContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />
+    <InMenuGroup.Provider value>
+      <MenuGroupPrimitive {...props} render={slotted("div", slot, render)} />
+    </InMenuGroup.Provider>
   )
 }
 
 function ContextMenuLabel({
   className,
   inset,
+  render,
+  "data-slot": slot = "context-menu-label",
   ...props
-}: ContextMenuPrimitive.GroupLabel.Props & {
-  inset?: boolean
-}) {
+}: React.ComponentProps<typeof MenuGroupLabelPrimitive> &
+  Slot & {
+    className?: string
+    inset?: boolean
+  }) {
+  const inGroup = React.useContext(InMenuGroup)
+  if (!inGroup) {
+    return renderElement(
+      "div",
+      {
+        ...(props as React.ComponentProps<"div">),
+        "data-slot": slot,
+        "data-inset": inset,
+        role: "presentation",
+        className: cn("ds-context-menu-label", className),
+      },
+      render as RenderProp<{}>,
+      {}
+    )
+  }
   return (
-    <ContextMenuPrimitive.GroupLabel
-      data-slot="context-menu-label"
+    <MenuGroupLabelPrimitive
       data-inset={inset}
       className={cn("ds-context-menu-label", className)}
       {...props}
+      render={slotted("div", slot, render)}
     />
   )
 }
@@ -87,52 +176,76 @@ function ContextMenuItem({
   className,
   inset,
   variant = "default",
+  onClick,
+  onSelect,
+  closeOnClick,
+  closeOnSelect = closeOnClick,
+  render,
+  "data-slot": slot = "context-menu-item",
   ...props
-}: ContextMenuPrimitive.Item.Props & {
-  inset?: boolean
-  variant?: "default" | "destructive"
-}) {
+}: Omit<
+  React.ComponentProps<typeof MenuItemPrimitive>,
+  "className" | "onClick"
+> &
+  Slot &
+  CloseCompat & {
+    className?: string
+    inset?: boolean
+    variant?: "default" | "destructive"
+    /** Fires for a pointer, a key (Enter, Space) or the agent, once. */
+    onClick?: (event: Event) => void
+  }) {
   return (
-    <ContextMenuPrimitive.Item
-      data-slot="context-menu-item"
+    <MenuItemPrimitive
       data-inset={inset}
       data-variant={variant}
+      destructive={variant === "destructive"}
+      closeOnSelect={closeOnSelect}
       className={cn("ds-context-menu-item", className)}
+      onSelect={selectWithClick(onClick, onSelect)}
       {...props}
+      render={slotted("div", slot, render)}
     />
   )
 }
 
-function ContextMenuSub({ ...props }: ContextMenuPrimitive.SubmenuRoot.Props) {
-  return (
-    <ContextMenuPrimitive.SubmenuRoot data-slot="context-menu-sub" {...props} />
-  )
+function ContextMenuSub({
+  "data-slot": _slot,
+  ...props
+}: MenuSubProps & Slot) {
+  return <MenuSubPrimitive {...props} />
 }
 
 function ContextMenuSubTrigger({
   className,
   inset,
   children,
+  render,
+  "data-slot": slot = "context-menu-sub-trigger",
   ...props
-}: ContextMenuPrimitive.SubmenuTrigger.Props & {
-  inset?: boolean
-}) {
+}: Omit<
+  React.ComponentProps<typeof MenuSubTriggerPrimitive>,
+  "className" | "children"
+> &
+  Slot & {
+    className?: string
+    inset?: boolean
+    children?: React.ReactNode
+  }) {
   return (
-    <ContextMenuPrimitive.SubmenuTrigger
-      data-slot="context-menu-sub-trigger"
+    <MenuSubTriggerPrimitive
       data-inset={inset}
       className={cn("ds-context-menu-sub-trigger", className)}
       {...props}
+      render={slotted("div", slot, render, true)}
     >
       {children}
       <CaretRightIcon className="ds-context-menu-sub-trigger-icon" />
-    </ContextMenuPrimitive.SubmenuTrigger>
+    </MenuSubTriggerPrimitive>
   )
 }
 
-function ContextMenuSubContent({
-  ...props
-}: React.ComponentProps<typeof ContextMenuContent>) {
+function ContextMenuSubContent({ ...props }: ContentProps) {
   return (
     <ContextMenuContent
       data-slot="context-menu-sub-content"
@@ -146,38 +259,55 @@ function ContextMenuSubContent({
 function ContextMenuCheckboxItem({
   className,
   children,
-  checked,
   inset,
+  value,
+  closeOnClick,
+  closeOnSelect = closeOnClick,
+  render,
+  "data-slot": slot = "context-menu-checkbox-item",
   ...props
-}: ContextMenuPrimitive.CheckboxItem.Props & {
-  inset?: boolean
-}) {
+}: Omit<
+  React.ComponentProps<typeof MenuCheckboxItemPrimitive>,
+  "className" | "value" | "children"
+> &
+  Slot &
+  CloseCompat & {
+    className?: string
+    value?: string
+    inset?: boolean
+    children?: React.ReactNode
+  }) {
   return (
-    <ContextMenuPrimitive.CheckboxItem
-      data-slot="context-menu-checkbox-item"
+    <MenuCheckboxItemPrimitive
+      value={useItemValue(value)}
       data-inset={inset}
+      closeOnSelect={closeOnSelect}
       className={cn("ds-context-menu-checkbox-item", className)}
-      checked={checked}
       {...props}
+      render={slotted("div", slot, render)}
     >
       <span className="ds-context-menu-item-indicator">
-        <ContextMenuPrimitive.CheckboxItemIndicator>
+        <MenuItemIndicatorPrimitive>
           <CheckIcon />
-        </ContextMenuPrimitive.CheckboxItemIndicator>
+        </MenuItemIndicatorPrimitive>
       </span>
       {children}
-    </ContextMenuPrimitive.CheckboxItem>
+    </MenuCheckboxItemPrimitive>
   )
 }
 
 function ContextMenuRadioGroup({
+  render,
+  "data-slot": slot = "context-menu-radio-group",
   ...props
-}: ContextMenuPrimitive.RadioGroup.Props) {
+}: React.ComponentProps<typeof MenuRadioGroupPrimitive> & Slot) {
   return (
-    <ContextMenuPrimitive.RadioGroup
-      data-slot="context-menu-radio-group"
-      {...props}
-    />
+    <InMenuGroup.Provider value>
+      <MenuRadioGroupPrimitive
+        {...props}
+        render={slotted("div", slot, render)}
+      />
+    </InMenuGroup.Provider>
   )
 }
 
@@ -185,36 +315,51 @@ function ContextMenuRadioItem({
   className,
   children,
   inset,
+  closeOnClick,
+  closeOnSelect = closeOnClick,
+  render,
+  "data-slot": slot = "context-menu-radio-item",
   ...props
-}: ContextMenuPrimitive.RadioItem.Props & {
-  inset?: boolean
-}) {
+}: Omit<
+  React.ComponentProps<typeof MenuRadioItemPrimitive>,
+  "className" | "children"
+> &
+  Slot &
+  CloseCompat & {
+    className?: string
+    inset?: boolean
+    children?: React.ReactNode
+  }) {
   return (
-    <ContextMenuPrimitive.RadioItem
-      data-slot="context-menu-radio-item"
+    <MenuRadioItemPrimitive
       data-inset={inset}
+      closeOnSelect={closeOnSelect}
       className={cn("ds-context-menu-radio-item", className)}
       {...props}
+      render={slotted("div", slot, render)}
     >
       <span className="ds-context-menu-item-indicator">
-        <ContextMenuPrimitive.RadioItemIndicator>
+        <MenuItemIndicatorPrimitive>
           <CheckIcon />
-        </ContextMenuPrimitive.RadioItemIndicator>
+        </MenuItemIndicatorPrimitive>
       </span>
       {children}
-    </ContextMenuPrimitive.RadioItem>
+    </MenuRadioItemPrimitive>
   )
 }
 
 function ContextMenuSeparator({
   className,
+  render,
+  "data-slot": slot = "context-menu-separator",
   ...props
-}: ContextMenuPrimitive.Separator.Props) {
+}: Omit<React.ComponentProps<typeof MenuSeparatorPrimitive>, "className"> &
+  Slot & { className?: string }) {
   return (
-    <ContextMenuPrimitive.Separator
-      data-slot="context-menu-separator"
+    <MenuSeparatorPrimitive
       className={cn("ds-context-menu-separator", className)}
       {...props}
+      render={slotted("div", slot, render)}
     />
   )
 }

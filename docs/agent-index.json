@@ -1543,6 +1543,10 @@
         {
           "demo": "context-menu/with-submenu",
           "title": "Checkbox and submenu"
+        },
+        {
+          "demo": "context-menu/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

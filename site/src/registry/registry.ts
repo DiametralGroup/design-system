@@ -1938,12 +1938,18 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A submenu keeps a long tail of destinations out of the first menu, and opens on hover or on ArrowRight. `ContextMenuCheckboxItem` is the state row: it stays open on activation, unlike a plain item.",
       },
+      {
+        demo: "context-menu/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's menu, so the agent bridge sees it: `snapshot()` lists the menu by its trigger's name with `setOpen` and `press` actions, and `act()` opens it and presses an item by its text — the item's `onClick` runs as it would for a person. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses \"Delete\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       ContextMenuTrigger:
         "The region that answers the right-click, so the guarded markup goes *inside* it. Pass `render` to make it the real element — a table row, a list item, a canvas — rather than wrapping one in a div that changes the layout.",
       ContextMenuContent:
-        "Mounts its own portal and positioner, and positions at the pointer rather than to an anchor: `side`/`align` shift it from there, they do not attach it to the trigger's edge.",
+        "Positions itself in the top layer, at the pointer rather than to an anchor: `side`/`align` shift it from there, they do not attach it to the trigger's edge.",
       ContextMenuLabel:
         "Names the menu's subject. A context menu's subject is whatever was clicked and nothing on screen says so once the menu covers it, which is why this earns its row here and not in a dropdown.",
       ContextMenuItem:
