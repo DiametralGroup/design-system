@@ -3803,6 +3803,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`InputGroup` positions icons and buttons inside the field box, keeping one focus ring around the whole group.",
       },
+      {
+        demo: "input/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each input by its label and value, `act()` fills it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Budget code\", so that field never changes. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
   },
   {
@@ -3836,6 +3842,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Bounded growth",
         description:
           "Where auto-growth needs a ceiling: `max-h-40` plus `overflow-y-auto` on the textarea gives it something to scroll inside, while `rows` still decides where it starts. The cap belongs on the control, which is what owns the scrolling.",
+      },
+      {
+        demo: "textarea/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each textarea by its label and value, `act()` rewrites it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Legal disclaimer\", so that text never changes. The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
   },

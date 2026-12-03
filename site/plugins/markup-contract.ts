@@ -67,6 +67,10 @@ export const RUNTIME_DATA_ATTRIBUTES = new Set([
   // does, and the buildless HTML tab has no bridge to hide anything from.
   "data-agent-hidden",
   "data-agent-confirm",
+  // UI SDK's text-field state flags (Input, Textarea; ADR 0004). No rule keys
+  // off them — the native `:placeholder-shown`/`:read-only` are what css/ uses.
+  "data-filled",
+  "data-readonly",
   // Generic runtime state a component sets on itself and styles in JS, or
   // identifiers with no styling meaning at all.
   "data-complete",

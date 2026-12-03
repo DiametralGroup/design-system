@@ -2936,6 +2936,10 @@
         {
           "demo": "input/with-addon",
           "title": "With addons"
+        },
+        {
+          "demo": "input/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -2965,6 +2969,10 @@
         {
           "demo": "textarea/bounded",
           "title": "Bounded growth"
+        },
+        {
+          "demo": "textarea/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
