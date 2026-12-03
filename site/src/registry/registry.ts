@@ -83,6 +83,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`tone` reaches the trigger only — the actions stay neutral so the dial reads as one accent rather than a stack of them. It is `primary` or `danger` here, the two the incumbent button has; the source's eight-tone scale arrives with batch 7. A `disabled` action greys out and refuses activation but stays arrow-reachable and `aria-disabled`, so a reader learns it exists instead of finding a gap.",
       },
+      {
+        demo: "speed-dial/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's menu, so the agent bridge sees it: `snapshot()` lists the dial by its `label` with `setOpen` and `press` actions, and `act()` opens it and presses an action by its text — the action's `onClick` runs as it would for a person. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses \"Delete report\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       SpeedDial:
@@ -91,7 +97,7 @@ export const COMPONENTS: ComponentDoc[] = [
         "The whole row is the menu item — label chip and glyph box together — so the label is the accessible name and the box needs none.",
     },
     wiring:
-      "The trigger's `aria-expanded` drives which glyph shows (`.ds-speed-dial-icon` vs `.ds-speed-dial-icon-close`) — nothing else marks open state — so a from-scratch binding must toggle it itself on click, plus close on Escape or an outside click and return focus to the trigger. It also needs arrow-key roving focus across `.ds-speed-dial-action` rows and to close the menu after an action fires, since these are Base UI Menu's semantics, not CSS.",
+      "The trigger's `aria-expanded` drives which glyph shows (`.ds-speed-dial-icon` vs `.ds-speed-dial-icon-close`) — nothing else marks open state — so a from-scratch binding must toggle it itself on click, plus close on Escape or an outside click and return focus to the trigger. It also needs arrow-key roving focus across `.ds-speed-dial-action` rows and to close the menu after an action fires, since these are the menu's semantics (UI SDK's `Menu`), not CSS.",
   },
   {
     slug: "split-button",

@@ -24,6 +24,10 @@
         {
           "demo": "speed-dial/tone",
           "title": "Brand tone"
+        },
+        {
+          "demo": "speed-dial/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

@@ -1,16 +1,35 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK's menu rather than incoming's
+// Base UI menu, so the agent bridge can read the dial and press its actions.
+// Same exports, `.ds-speed-dial-*` classes and `data-slot`s, same
+// `aria-expanded`/`data-open`/`data-closed`/`data-side`. UI SDK has no
+// Positioner or Portal part: the actions position themselves in the top layer
+// (the `.ds-speed-dial-positioner` wrapper is gone; it only carried a z-index)
+// and render into <body> (`container`) where Base UI's portal put them. An
+// action's `onClick` fires once for a pointer, a key or the agent.
 import * as React from "react"
-import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+import {
+  Menu as MenuPrimitive,
+  MenuContent as MenuContentPrimitive,
+  MenuItem as MenuItemPrimitive,
+  MenuTrigger as MenuTriggerPrimitive,
+  type MenuProps,
+} from "@ui-sdk/react/menu"
 import { XIcon } from "@phosphor-icons/react"
 
 import { Button, buttonVariants } from "./button.js"
+import { selectWithClick, slotted, type CloseCompat } from "../lib/menu-slot.js"
+import { bodyContainer, declareUiSdkLayerFirst } from "../lib/ui-sdk.js"
+import { plainTriggerButton } from "../lib/trigger-button.js"
 import { cn } from "../lib/utils.js"
+
+declareUiSdkLayerFirst()
 
 // A floating action button whose actions fan out on open, ported from daisyUI's
 // `fab` (https://daisyui.com/components/fab/). daisyUI builds it out of CSS
 // alone: a `tabindex="0"` div plus `:focus-within`, which has no Escape, no
-// focus return and no menu role. That mechanism is dropped for Base UI's Menu —
+// focus return and no menu role. That mechanism is dropped for UI SDK's Menu —
 // the same primitive `DropdownMenu` runs on — so the keyboard contract comes
 // free and only the layout is ported.
 //
@@ -25,8 +44,9 @@ function SpeedDial({
   side = "top",
   sideOffset = 8,
   className,
+  container,
   ...props
-}: Omit<MenuPrimitive.Root.Props, "children"> & {
+}: Omit<MenuProps, "children"> & {
   /** `SpeedDialAction`s, revealed on open. */
   children?: React.ReactNode
   /** Accessible name for the trigger, which has no visible text. */
@@ -41,9 +61,15 @@ function SpeedDial({
   className?: string
 }) {
   return (
-    <MenuPrimitive.Root {...props}>
-      <MenuPrimitive.Trigger
-        render={
+    <MenuPrimitive
+      container={container === undefined ? bodyContainer() : container}
+      {...props}
+    >
+      <MenuTriggerPrimitive
+        render={slotted(
+          "button",
+          "speed-dial",
+          plainTriggerButton(
           <Button
             data-slot="speed-dial"
             size="icon-lg"
@@ -56,24 +82,19 @@ function SpeedDial({
             <span className="ds-speed-dial-icon">{icon}</span>
             <XIcon className="ds-speed-dial-icon-close" />
           </Button>
-        }
+          )
+        )}
       />
-      <MenuPrimitive.Portal>
-        <MenuPrimitive.Positioner
-          className="ds-speed-dial-positioner"
-          side={side}
-          align="end"
-          sideOffset={sideOffset}
-        >
-          <MenuPrimitive.Popup
-            data-slot="speed-dial-actions"
-            className="ds-speed-dial-actions"
-          >
-            {children}
-          </MenuPrimitive.Popup>
-        </MenuPrimitive.Positioner>
-      </MenuPrimitive.Portal>
-    </MenuPrimitive.Root>
+      <MenuContentPrimitive
+        side={side}
+        align="end"
+        sideOffset={sideOffset}
+        className="ds-speed-dial-actions"
+        render={slotted("div", "speed-dial-actions")}
+      >
+        {children}
+      </MenuContentPrimitive>
+    </MenuPrimitive>
   )
 }
 
@@ -85,15 +106,30 @@ function SpeedDialAction({
   icon,
   children,
   className,
+  onClick,
+  onSelect,
+  closeOnClick,
+  closeOnSelect = closeOnClick,
+  render,
   ...props
-}: MenuPrimitive.Item.Props & {
-  icon?: React.ReactNode
-}) {
+}: Omit<
+  React.ComponentProps<typeof MenuItemPrimitive>,
+  "className" | "onClick" | "children"
+> &
+  CloseCompat & {
+    icon?: React.ReactNode
+    children?: React.ReactNode
+    className?: string
+    /** Fires for a pointer, a key (Enter, Space) or the agent, once. */
+    onClick?: (event: Event) => void
+  }) {
   return (
-    <MenuPrimitive.Item
-      data-slot="speed-dial-action"
+    <MenuItemPrimitive
       className={cn("ds-speed-dial-action", className)}
+      closeOnSelect={closeOnSelect}
+      onSelect={selectWithClick(onClick, onSelect)}
       {...props}
+      render={slotted("div", "speed-dial-action", render)}
     >
       {/* The plate is the quiet half and the box the loud one, so the column
           reads as buttons under the trigger rather than as a stack of chips. */}
@@ -110,7 +146,7 @@ function SpeedDialAction({
       >
         {icon}
       </span>
-    </MenuPrimitive.Item>
+    </MenuItemPrimitive>
   )
 }
 
