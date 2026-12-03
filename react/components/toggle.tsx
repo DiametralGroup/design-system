@@ -1,8 +1,14 @@
 "use client"
 
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// toggle, so the agent bridge can read and press it. Same export, same
+// `.ds-toggle` classes and variants, same `data-slot`, same `aria-pressed`
+// and pressed/defaultPressed/onPressedChange props.
+import * as React from "react"
+import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { authorWins } from "../lib/ui-sdk.js"
 import { cn } from "../lib/utils.js"
 
 const toggleVariants = cva("group/toggle ds-toggle", {
@@ -23,17 +29,33 @@ const toggleVariants = cva("group/toggle ds-toggle", {
   },
 })
 
+// DiametralGroup addition: the props type, named for callers.
+export type ToggleProps = Omit<
+  React.ComponentProps<typeof TogglePrimitive>,
+  "className"
+> &
+  VariantProps<typeof toggleVariants> & {
+    className?: string
+    /** Accepted for Base UI compatibility and ignored: the root is a <button>. */
+    nativeButton?: boolean
+    "data-slot"?: string
+  }
+
 function Toggle({
   className,
   variant = "default",
   size = "default",
+  nativeButton: _nativeButton,
+  render,
+  tabIndex,
+  "data-slot": dataSlot = "toggle",
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+}: ToggleProps) {
   return (
     <TogglePrimitive
-      data-slot="toggle"
       className={cn(toggleVariants({ variant, size, className }))}
       {...props}
+      render={authorWins("button", { "data-slot": dataSlot, tabIndex }, render)}
     />
   )
 }

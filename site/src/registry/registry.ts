@@ -149,6 +149,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Joined",
         description: "Items sharing one visual edge rather than sitting apart.",
       },
+      {
+        demo: "toggle-group-primitive/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees the group and a lone `Toggle` beside it: `snapshot()` reads the group by its `aria-label` with its pressed values, `act()` sets them with `setValue` and presses the toggle with `setPressed`, and both change callbacks report `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Track changes\". The demo's own buttons sit in `data-agent-hidden`. Covers `Toggle` too.",
+      },
     ],
     wiring:
       "A from-scratch binding owns the shared value: clicking (or Space/Enter on) an item toggles it into or out of the group's pressed-values array — by default only one item stays pressed at a time (picking a new one unpresses the last), unless the consumer wants `multiple`-style independent toggling — and updates each item's `aria-pressed` to match. The group also needs roving `tabindex` with arrow-key navigation (looping past the last item back to the first) along `data-orientation`.",

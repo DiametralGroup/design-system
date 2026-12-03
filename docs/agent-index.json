@@ -83,6 +83,10 @@
         {
           "demo": "toggle-group-primitive/joined",
           "title": "Joined"
+        },
+        {
+          "demo": "toggle-group-primitive/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
