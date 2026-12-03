@@ -1050,6 +1050,10 @@
         {
           "demo": "navigation-menu/in-header",
           "title": "In a site header"
+        },
+        {
+          "demo": "navigation-menu/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

@@ -1345,6 +1345,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "The placement it exists for, between a wordmark and an account action. The root is `max-w-max`, so it takes only the width of its list and the header's own flex layout keeps working around it.",
       },
+      {
+        demo: "navigation-menu/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the menu by its `aria-label` with the open item's `value`, `act()` opens an item with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that opens Billing. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       NavigationMenu:
