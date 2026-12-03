@@ -2067,7 +2067,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "hover-card/basic",
         title: "On a link",
         description:
-          "Built on Base UI's `PreviewCard`. It opens on hover and on keyboard focus, but is still supplementary — never put anything essential only in here.",
+          "Built on UI SDK's `HoverCard`. It opens on hover and on keyboard focus, but is still supplementary — never put anything essential only in here.",
       },
       {
         demo: "hover-card/with-avatar",
@@ -2081,12 +2081,18 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A glossary card for a dashboard: the label explains how its number is computed, instead of a legend nobody reads. `delay` is set on the trigger — 600ms is too long a wait when the reader is scanning a row of figures.",
       },
+      {
+        demo: "hover-card/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each card by its trigger's text with `setOpen` and `press` (its trigger) actions, and `act()` opens it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Client contact\", so that card stays closed. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       HoverCardTrigger:
-        "Owns the timing: `delay` and `closeDelay` are trigger props, not root props, so two triggers can behave differently in one view. It renders an `a` by default — pass `render` when the trigger is really a button.",
+        "Takes the timing: `delay` and `closeDelay` on the trigger, as Base UI had them, are handed up to the card (UI SDK keeps them on the root; `HoverCard` takes them too). It renders an `a` by default — pass `render` when the trigger is really a button.",
       HoverCardContent:
-        "Renders its own portal and positioner, so positioning props are accepted here. Opening does not move focus into the card, so anything interactive inside it is pointer-only — keep actions out.",
+        "Positions itself in the top layer, so positioning props are accepted here. Opening does not move focus into the card, so anything interactive inside it is pointer-only — keep actions out.",
     },
     wiring:
       "Unlike a click-toggled popover, the trigger here is hover/focus: opening after a short delay and closing on a separate delay once the pointer leaves (or immediately on Escape/blur). A binding has to implement those open/close delay timers itself and toggle the panel's open state accordingly — a plain CSS `:hover` rule can't reproduce a panel that outlives the pointer leaving the trigger.",
@@ -4642,12 +4648,18 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "The overflow escape hatch: narrow rows clip with `truncate` and the tooltip carries the full string. `render` puts the trigger on the row's own button, which is what keeps the label reachable by keyboard rather than by pointer alone.",
       },
+      {
+        demo: "tooltip/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each tooltip by its text with `setOpen` and `press` (its trigger) actions, and `act()` shows it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Delete slide\", so that tooltip stays hidden. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       TooltipProvider:
-        "Optional, and it changes the timing: it defaults `delay` to 0, where a provider-less trigger waits Base UI's 600ms. Wrap the group of tooltips that should share one delay, not the whole app.",
+        "Optional, and it changes the timing: it defaults `delay` to 0, where a provider-less tooltip waits UI SDK's 600ms. Tooltips group without it (the next one in a row opens at once), so it only carries the delay. Wrap the group of tooltips that should share one delay, not the whole app.",
       TooltipTrigger:
-        "`delay` and `closeDelay` are trigger props, so one control can be slower than the rest of its group. A tooltip on a `disabled` element never opens — the element emits no pointer events.",
+        "`delay` and `closeDelay` are `Tooltip` props (Base UI took them on the trigger; a trigger's are now ignored). It opens on hover and on keyboard focus, not on a pointer or programmatic focus. A tooltip on a `disabled` element never opens — the element emits no pointer events.",
       TooltipContent:
         "Renders the portal, positioner and arrow together, so positioning props belong here. A nested `Kbd` is re-styled and the trailing padding tightened by the popup's own `data-[slot=kbd]` rules — nothing to pass.",
     },

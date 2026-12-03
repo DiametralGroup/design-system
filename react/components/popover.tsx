@@ -21,6 +21,10 @@ import {
   authorWins,
   bodyContainer,
   declareUiSdkLayerFirst,
+  toSdkFocus,
+  toSdkSide,
+  type FocusTarget,
+  type PopoverSide,
 } from "../lib/ui-sdk.js"
 import { plainTriggerButton } from "../lib/trigger-button.js"
 import { cn } from "../lib/utils.js"
@@ -29,35 +33,7 @@ declareUiSdkLayerFirst()
 
 type Cls = { className?: string }
 
-/** Base UI's sides, logical ones included. */
-export type PopoverSide =
-  | "top"
-  | "bottom"
-  | "left"
-  | "right"
-  | "inline-start"
-  | "inline-end"
-
-type PrimitiveSide = React.ComponentProps<typeof PopoverContentPrimitive>["side"]
-
-/** Base UI named the logical sides `inline-start`/`inline-end`; UI SDK
-    names them `start`/`end`. */
-export function toSdkSide(side: PopoverSide | undefined): PrimitiveSide {
-  if (side === "inline-start") return "start"
-  if (side === "inline-end") return "end"
-  return side
-}
-
-/** Base UI took a ref object for initial/final focus; UI SDK takes an element,
-    a selector or a function. */
-type FocusTarget<T> = T | React.RefObject<HTMLElement | null>
-export function toSdkFocus<T>(target: FocusTarget<T> | undefined): T | undefined {
-  if (target && typeof target === "object" && "current" in target) {
-    const ref = target
-    return (() => ref.current ?? undefined) as T
-  }
-  return target as T | undefined
-}
+export type { PopoverSide }
 
 export type PopoverProps = PopoverPrimitiveProps
 

@@ -73,3 +73,33 @@ export function lendContentSlot(el: HTMLElement, own: string) {
 export function bodyContainer(): Element | undefined {
   return typeof document === "undefined" ? undefined : document.body
 }
+
+/** Base UI's popup sides, logical ones included. */
+export type PopoverSide =
+  | "top"
+  | "bottom"
+  | "left"
+  | "right"
+  | "inline-start"
+  | "inline-end"
+
+/** Base UI named the logical sides `inline-start`/`inline-end`; UI SDK
+    names them `start`/`end`. */
+export function toSdkSide(
+  side: PopoverSide | undefined
+): "top" | "bottom" | "left" | "right" | "start" | "end" | undefined {
+  if (side === "inline-start") return "start"
+  if (side === "inline-end") return "end"
+  return side
+}
+
+/** Base UI took a ref object for initial/final focus; UI SDK takes an
+    element, a selector or a function. */
+export type FocusTarget<T> = T | { current: HTMLElement | null }
+export function toSdkFocus<T>(target: FocusTarget<T> | undefined): T | undefined {
+  if (target && typeof target === "object" && "current" in target) {
+    const ref = target as { current: HTMLElement | null }
+    return (() => ref.current ?? undefined) as T
+  }
+  return target as T | undefined
+}

@@ -1660,6 +1660,10 @@
         {
           "demo": "hover-card/definition",
           "title": "Metric definition"
+        },
+        {
+          "demo": "hover-card/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3531,6 +3535,10 @@
         {
           "demo": "tooltip/truncated",
           "title": "Clipped labels"
+        },
+        {
+          "demo": "tooltip/agent",
+          "title": "Operated by an agent"
         }
       ]
     }

@@ -16,9 +16,19 @@
 // is worse than announcing none — and had no Escape and no hoverable popup.
 // These four assertions pin that, not the mechanism the plan guessed at.
 
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 import { routePath, settle } from "./harness"
+
+// Since ADR 0004 the tooltip is UI SDK's, which opens on KEYBOARD focus (and
+// hover), as the APG tooltip pattern has it, not on a programmatic or
+// pointer focus as Base UI's did. So the trigger is reached with Tab.
+async function keyboardFocus(page: Page, trigger: Locator) {
+  await trigger.focus()
+  await page.keyboard.press("Shift+Tab")
+  await page.keyboard.press("Tab")
+  await expect(trigger).toBeFocused()
+}
 
 const TRIGGER = '[data-slot="tooltip-trigger"]'
 const CONTENT = '[data-slot="tooltip-content"]'
@@ -53,7 +63,7 @@ test.describe("tooltip accessibility contract", () => {
 
   test("no unreferenced role=tooltip is emitted", async ({ page }) => {
     const trigger = page.locator(TRIGGER).first()
-    await trigger.focus()
+    await keyboardFocus(page, trigger)
     await expect(page.locator(CONTENT).first()).toBeVisible()
 
     // 0.11's exact defect: role="tooltip" on an element with no id, and no
@@ -72,12 +82,14 @@ test.describe("tooltip accessibility contract", () => {
     page,
   }) => {
     const trigger = page.locator(TRIGGER).first()
-    await trigger.focus()
+    await keyboardFocus(page, trigger)
     await expect(page.locator(CONTENT).first()).toBeVisible()
 
     // WCAG 1.4.13 "Dismissible". 0.11 had no key handler at all.
     await page.keyboard.press("Escape")
-    await expect(page.locator(CONTENT)).toHaveCount(0)
+    // UI SDK keeps the role=tooltip element in the page, hidden, so it can
+    // name or describe its trigger before it opens; dismissed means hidden.
+    await expect(page.locator(CONTENT).first()).toBeHidden()
 
     // And dismissal must not cost the reader their place.
     await expect(trigger).toBeFocused()
