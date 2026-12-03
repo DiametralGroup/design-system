@@ -1137,6 +1137,10 @@
         {
           "demo": "tabs/in-card",
           "title": "In a card"
+        },
+        {
+          "demo": "tabs/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

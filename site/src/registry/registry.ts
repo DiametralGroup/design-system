@@ -1440,6 +1440,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "In a card",
         description: "Tabs as a card's own internal navigation, not a page-level one.",
       },
+      {
+        demo: "tabs/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the tabs by the list's `aria-label` with the selected value and the tabs as items, `act()` selects one by its label or value, and `onValueChange` reports `details.source === \"agent\"`. A step that names a control behind a closed tab opens that tab first. The bridge's `allow` callback refuses any step that opens Billing. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding needs single-selection state on the trigger row: clicking a `TabsTrigger` sets its `aria-selected` to `true` (and every sibling's to `false`), swaps which `TabsContent` panel is shown, and moves roving `tabindex` (0 on the selected trigger, -1 elsewhere) so arrow keys — not Tab — move focus and change the selection along `data-orientation`. Note the collision named in `docs/absorption/corrections.md`'s batch-9 row: `<ds-tabs>` (`components/ds-tabs.js`) is a different, bare tab-button implementation (`.ds-tabs__tab`/`.ds-tabpane`) that happens to share this component's bare `.ds-tabs` root class with a conflicting `display`/`flex-direction` default — deliberately left unresolved, so `<ds-tabs>` does not cover `TabsPrimitive` and the two must not be mixed on the same root.",
