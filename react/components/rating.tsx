@@ -1,11 +1,43 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK's radio group rather than
+// incoming's Base UI one, so the agent bridge can read and set the score.
+// UI SDK's own Rating nests hidden radios inside each star, which would move
+// focus off `.ds-rating-item` (and its `:focus-visible` ring in css/), so each
+// star stays a radio itself, as before. Same export, same `.ds-rating*`
+// classes, `data-slot`s and `data-shape`, same numeric value props.
 import * as React from "react"
-import { Radio as RadioPrimitive } from "@base-ui/react/radio"
-import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
-
-import { cn } from "../lib/utils.js"
+import {
+  Radio as RadioPrimitive,
+  RadioGroup as RadioGroupPrimitive,
+  type RadioGroupValueChangeReason,
+} from "@ui-sdk/react/radio"
+import type { ChangeDetails } from "@ui-sdk/core"
 import { StarIcon } from "@phosphor-icons/react"
+
+import { authorWins } from "../lib/ui-sdk.js"
+import { cn } from "../lib/utils.js"
+
+// DiametralGroup addition: the props type, named for callers.
+export type RatingProps = Omit<
+  React.ComponentProps<typeof RadioGroupPrimitive>,
+  "value" | "defaultValue" | "onValueChange" | "className" | "children"
+> & {
+  className?: string
+  max?: number
+  shape?: "default" | "star"
+  value?: number
+  defaultValue?: number
+  /** The new score. `details.source` is `"agent"` when the agent bridge set
+      it; it is optional so `setState`-style handlers still fit. */
+  onValueChange?: (
+    value: number,
+    details?: ChangeDetails<RadioGroupValueChangeReason>
+  ) => void
+  readOnly?: boolean
+}
+
+const score = (value: number) => (value > 0 ? String(value) : null)
 
 function Rating({
   className,
@@ -16,18 +48,9 @@ function Rating({
   onValueChange,
   readOnly = false,
   disabled = false,
+  render,
   ...props
-}: Omit<
-  RadioGroupPrimitive.Props,
-  "value" | "defaultValue" | "onValueChange"
-> & {
-  max?: number
-  shape?: "default" | "star"
-  value?: number
-  defaultValue?: number
-  onValueChange?: (value: number) => void
-  readOnly?: boolean
-}) {
+}: RatingProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const [hovered, setHovered] = React.useState<number | null>(null)
 
@@ -37,14 +60,14 @@ function Rating({
 
   return (
     <RadioGroupPrimitive
-      data-slot="rating"
-      value={selected}
+      value={score(selected)}
       disabled={disabled}
-      onValueChange={(next) => {
+      onValueChange={(next, details) => {
+        const rank = next === null ? 0 : Number(next)
         if (value === undefined) {
-          setUncontrolled(next as number)
+          setUncontrolled(rank)
         }
-        onValueChange?.(next as number)
+        onValueChange?.(rank, details)
       }}
       onMouseLeave={() => setHovered(null)}
       className={cn(
@@ -53,16 +76,16 @@ function Rating({
         className
       )}
       {...props}
+      render={authorWins("div", { "data-slot": "rating" }, render)}
     >
       {Array.from({ length: max }, (_, index) => {
         const rank = index + 1
 
         return (
-          <RadioPrimitive.Root
+          <RadioPrimitive
             key={rank}
-            data-slot="rating-item"
             data-shape={shape}
-            value={rank}
+            value={String(rank)}
             disabled={!interactive}
             aria-label={String(rank)}
             onMouseEnter={interactive ? () => setHovered(rank) : undefined}
@@ -72,6 +95,7 @@ function Rating({
               interactive && shape !== "star" && "ds-rating-item--hover-lift",
               interactive ? "ds-rating-item--interactive" : "ds-rating-item--disabled"
             )}
+            render={authorWins("button", { "data-slot": "rating-item" })}
           >
             {shape === "star" && (
               <StarIcon
@@ -79,7 +103,7 @@ function Rating({
                 weight={rank <= shown ? "fill" : "regular"}
               />
             )}
-          </RadioPrimitive.Root>
+          </RadioPrimitive>
         )
       })}
     </RadioGroupPrimitive>

@@ -83,6 +83,10 @@
         {
           "demo": "toggle-group-primitive/joined",
           "title": "Joined"
+        },
+        {
+          "demo": "toggle-group-primitive/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -417,6 +421,10 @@
         {
           "demo": "number-field/with-scrub",
           "title": "With a scrub area"
+        },
+        {
+          "demo": "number-field/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -434,6 +442,10 @@
         {
           "demo": "radio-group/basic",
           "title": "Frequency"
+        },
+        {
+          "demo": "radio-group/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -451,6 +463,10 @@
         {
           "demo": "rating/basic",
           "title": "Input and display"
+        },
+        {
+          "demo": "rating/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -572,6 +588,10 @@
         {
           "demo": "form/sections",
           "title": "Sectioned form"
+        },
+        {
+          "demo": "form/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -2714,6 +2734,10 @@
         {
           "demo": "progress/upload-queue",
           "title": "Upload queue"
+        },
+        {
+          "demo": "progress/agent",
+          "title": "Read by an agent"
         }
       ]
     },
@@ -2952,6 +2976,10 @@
         {
           "demo": "input/with-addon",
           "title": "With addons"
+        },
+        {
+          "demo": "input/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -2981,6 +3009,10 @@
         {
           "demo": "textarea/bounded",
           "title": "Bounded growth"
+        },
+        {
+          "demo": "textarea/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3097,6 +3129,10 @@
         {
           "demo": "checkbox/as-cards",
           "title": "As cards"
+        },
+        {
+          "demo": "checkbox/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3126,6 +3162,10 @@
         {
           "demo": "checkbox-group/validation",
           "title": "With validation"
+        },
+        {
+          "demo": "checkbox-group/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3188,6 +3228,10 @@
         {
           "demo": "slider/vertical",
           "title": "Vertical faders"
+        },
+        {
+          "demo": "slider/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

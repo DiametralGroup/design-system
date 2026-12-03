@@ -149,6 +149,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Joined",
         description: "Items sharing one visual edge rather than sitting apart.",
       },
+      {
+        demo: "toggle-group-primitive/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees the group and a lone `Toggle` beside it: `snapshot()` reads the group by its `aria-label` with its pressed values, `act()` sets them with `setValue` and presses the toggle with `setPressed`, and both change callbacks report `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Track changes\". The demo's own buttons sit in `data-agent-hidden`. Covers `Toggle` too.",
+      },
     ],
     wiring:
       "A from-scratch binding owns the shared value: clicking (or Space/Enter on) an item toggles it into or out of the group's pressed-values array — by default only one item stays pressed at a time (picking a new one unpresses the last), unless the consumer wants `multiple`-style independent toggling — and updates each item's `aria-pressed` to match. The group also needs roving `tabindex` with arrow-key navigation (looping past the last item back to the first) along `data-orientation`.",
@@ -547,6 +553,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`NumberFieldScrubArea` wraps the label — drag it to change the value, the way a design tool's number fields do.",
       },
+      {
+        demo: "number-field/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's number input, so the agent bridge sees it: `snapshot()` reads each field by its label and value, `act()` sets it with `setValue` or steps it with `increment`/`decrement`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Day rate\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A binding has to parse and clamp the input's typed value against `min`/`max`/`step`, format it back for display, and disable (`data-disabled`/`aria-disabled`) the increment/decrement buttons at those bounds. It also owns the scrub area: pointer-drag on it should adjust the value by drag delta rather than by click, hide the system cursor, and move the cursor element to track the pointer.",
@@ -564,6 +576,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "No `name` passed, so the group generates its own and the arrow keys work.",
       },
+      {
+        demo: "radio-group/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees the group: `snapshot()` reads it by its label with its value and items, `act()` picks an item with `setValue` by its label or value, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses the public option. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A binding has to implement roving `tabindex` across the group's radios (only the checked, or first, item is tab-stoppable), arrow-key navigation that moves both focus and selection between items, and toggling `aria-checked`/`data-checked` on the chosen item while clearing it on the rest. For use in a native form it also needs a hidden input synced to the selected item's value.",
@@ -580,6 +598,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Input and display",
         description:
           "One editable, one `readOnly` — the two states side by side.",
+      },
+      {
+        demo: "rating/agent",
+        title: "Operated by an agent",
+        description:
+          "Each star is a UI SDK radio, so the agent bridge sees the rating as a radio group named by its label: `snapshot()` reads the score, `act()` sets it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses a score below 3 on \"Venue\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:
@@ -722,6 +746,12 @@ export const COMPONENTS: ComponentDoc[] = [
         featured: true,
         description:
           "An async `onSubmit`: read the values before the first `await`, since `event.currentTarget` is null once the handler yields. The server's answer lands in the same error state a client check would use.",
+      },
+      {
+        demo: "form/agent",
+        title: "Operated by an agent",
+        description:
+          "The agent bridge fills a form through its controls and presses its buttons — the form itself is plain markup. The submit button carries `data-agent-confirm`, so an `allow()` that refuses confirm steps keeps sending the invoice with the person.",
       },
     ],
     wiring:
@@ -3500,6 +3530,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Several tasks in one list, with the finished bar recoloured off the root's `data-complete` attribute rather than a comparison at the call site. The function child on `ProgressValue` is what lets the completed row read `Done` instead of `100%`.",
       },
+      {
+        demo: "progress/agent",
+        title: "Read by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge reads a progress bar and a `Meter` by their labels and values — a reading it can report back after the app moves it. Neither has an action, so the step that tries to finish the export is refused by the bridge itself. Covers `Meter` too. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       Progress:
@@ -3827,6 +3863,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`InputGroup` positions icons and buttons inside the field box, keeping one focus ring around the whole group.",
       },
+      {
+        demo: "input/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each input by its label and value, `act()` fills it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Budget code\", so that field never changes. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
   },
   {
@@ -3860,6 +3902,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Bounded growth",
         description:
           "Where auto-growth needs a ceiling: `max-h-40` plus `overflow-y-auto` on the textarea gives it something to scroll inside, while `rows` still decides where it starts. The cap belongs on the control, which is what owns the scrolling.",
+      },
+      {
+        demo: "textarea/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each textarea by its label and value, `act()` rewrites it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Legal disclaimer\", so that text never changes. The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
   },
@@ -4036,6 +4084,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A `FieldLabel` that *contains* a `Field` becomes a card: full width, bordered, and tinted on `has-data-checked`.",
       },
+      {
+        demo: "checkbox/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each checkbox by its label and `checked` state, `act()` ticks it with `setChecked`, and `onCheckedChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Legal sign-off\", so that box never moves. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding keeps the `role=\"checkbox\"` span's `data-checked`/`data-indeterminate` (and `aria-checked`) in sync with clicks and keyboard activation, and mirrors that state onto a hidden `input[type=checkbox]` so the value actually submits with the form — the visible span carries no `name` of its own.",
@@ -4071,6 +4125,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "With validation",
         description:
           "`FieldError` renders nothing until it has content, so it can sit in the markup unconditionally, and `aria-invalid` on each box is what carries the destructive border and ring — the group has no invalid state of its own.",
+      },
+      {
+        demo: "checkbox-group/agent",
+        title: "Operated by an agent",
+        description:
+          "The group is one entry in `snapshot()`, named by its label, with its checked values and a `setValue` action that takes the whole list. `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any value that includes \"Public link\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:
@@ -4148,6 +4208,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Vertical faders",
         description:
           '`orientation="vertical"` needs no height of its own — the control carries `min-h-40`. `flex-1` inside a fixed-height column is what makes a bank of faders agree on one height and still leave room for their labels.',
+      },
+      {
+        demo: "slider/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each slider by its label with its value, `min` and `max`, `act()` moves it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Budget cap\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:
