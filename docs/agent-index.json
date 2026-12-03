@@ -3192,6 +3192,10 @@
         {
           "demo": "slider/vertical",
           "title": "Vertical faders"
+        },
+        {
+          "demo": "slider/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

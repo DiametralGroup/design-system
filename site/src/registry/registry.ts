@@ -4155,6 +4155,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           '`orientation="vertical"` needs no height of its own — the control carries `min-h-40`. `flex-1` inside a fixed-height column is what makes a bank of faders agree on one height and still leave room for their labels.',
       },
+      {
+        demo: "slider/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each slider by its label with its value, `min` and `max`, `act()` moves it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Budget cap\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding has to implement the drag/click interaction itself: computing a thumb's value from pointer position along the track, updating `aria-valuenow` (and `aria-valuemin`/`aria-valuemax`) on the active `.ds-slider-thumb`, and repositioning `.ds-slider-range`'s fill to match. Arrow/Home/End/PageUp/PageDown key-stepping on a focused thumb, and — for a two-thumb range — keeping the low thumb from crossing the high one, are Base UI behavior with no CSS equivalent.",
