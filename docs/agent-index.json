@@ -1577,7 +1577,7 @@
         "DialogDescription",
         "DialogClose"
       ],
-      "description": "Base UI's dialog, composed from parts. `Modal` stays the default for a focused task.",
+      "description": "UI SDK's dialog, composed from parts. `Modal` stays the default for a focused task.",
       "url": "https://diametralgroup.github.io/design-system/docs/dialog-primitive",
       "examples": [
         {
@@ -1595,6 +1595,10 @@
         {
           "demo": "dialog-primitive/long-content",
           "title": "Long content"
+        },
+        {
+          "demo": "dialog-primitive/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

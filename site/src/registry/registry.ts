@@ -1985,7 +1985,7 @@ export const COMPONENTS: ComponentDoc[] = [
       "DialogClose",
     ],
     description:
-      "Base UI's dialog, composed from parts. `Modal` stays the default for a focused task.",
+      "UI SDK's dialog, composed from parts. `Modal` stays the default for a focused task.",
     examples: [
       {
         demo: "dialog-primitive/basic",
@@ -2006,6 +2006,12 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "dialog-primitive/long-content",
         title: "Long content",
         description: "A body long enough to scroll inside `DialogContent` rather than the page.",
+      },
+      {
+        demo: "dialog-primitive/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each dialog by its title with `setOpen` and `press` actions, and `act()` opens it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Delete deck\", so that dialog stays closed. `Sheet` is built on the same dialog and is read the same way. The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:

@@ -1,36 +1,108 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// alert dialog, so the agent bridge can read, open and close it. Same exports,
+// same `.ds-alert-dialog-*` classes and `data-slot`s, same `data-open`/
+// `data-closed`. UI SDK has no Portal part: popups render in the top layer,
+// and the content renders into <body> (`container`) where Base UI's portal
+// put it. Opening moves focus to the first Close part (AlertDialogCancel).
 import * as React from "react"
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
+import {
+  AlertDialog as AlertDialogPrimitive,
+  AlertDialogBackdrop as AlertDialogBackdropPrimitive,
+  AlertDialogClose as AlertDialogClosePrimitive,
+  AlertDialogContent as AlertDialogContentPrimitive,
+  AlertDialogDescription as AlertDialogDescriptionPrimitive,
+  AlertDialogTitle as AlertDialogTitlePrimitive,
+  AlertDialogTrigger as AlertDialogTriggerPrimitive,
+  type AlertDialogProps as AlertDialogPrimitiveProps,
+} from "@ui-sdk/react/alert-dialog"
 
+import {
+  authorWins,
+  bodyContainer,
+  declareUiSdkLayerFirst,
+} from "../lib/ui-sdk.js"
+import { plainTriggerButton } from "../lib/trigger-button.js"
 import { cn } from "../lib/utils.js"
 import { Button } from "./button.js"
 
-function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
-}
+declareUiSdkLayerFirst()
 
-function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
+type Cls = { className?: string }
+
+export type AlertDialogProps = AlertDialogPrimitiveProps
+export type AlertDialogTriggerProps = React.ComponentProps<
+  typeof AlertDialogTriggerPrimitive
+> & {
+  /** Accepted for Base UI compatibility and ignored. */
+  nativeButton?: boolean
+}
+export type AlertDialogOverlayProps = Omit<
+  React.ComponentProps<typeof AlertDialogBackdropPrimitive>,
+  "className"
+> &
+  Cls
+export type AlertDialogContentProps = Omit<
+  React.ComponentProps<typeof AlertDialogContentPrimitive>,
+  "className"
+> &
+  Cls & {
+    size?: "default" | "sm"
+  }
+
+function AlertDialog({ container, ...props }: AlertDialogProps) {
   return (
-    <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
+    <AlertDialogPrimitive
+      container={container === undefined ? bodyContainer() : container}
+      {...props}
+    />
   )
 }
 
-function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
+function AlertDialogTrigger({
+  nativeButton: _n,
+  render,
+  ...props
+}: AlertDialogTriggerProps) {
   return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
+    <AlertDialogTriggerPrimitive
+      {...props}
+      render={authorWins(
+        "button",
+        { "data-slot": "alert-dialog-trigger" },
+        plainTriggerButton(render)
+      )}
+    />
   )
+}
+
+/* Base UI's Portal. The root's `container` (<body> by default) already moves
+   the popup, so this only keeps the export. */
+function AlertDialogPortal({
+  children,
+}: {
+  children?: React.ReactNode
+  container?: unknown
+  keepMounted?: boolean
+}) {
+  return <>{children}</>
 }
 
 function AlertDialogOverlay({
   className,
+  render,
   ...props
-}: AlertDialogPrimitive.Backdrop.Props) {
+}: AlertDialogOverlayProps) {
   return (
-    <AlertDialogPrimitive.Backdrop
-      data-slot="alert-dialog-overlay"
+    <AlertDialogBackdropPrimitive
       className={cn("ds-alert-dialog-overlay", className)}
       {...props}
+      render={authorWins(
+        "div",
+        { "data-slot": "alert-dialog-overlay" },
+        render
+      )}
     />
   )
 }
@@ -38,18 +110,21 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  render,
   ...props
-}: AlertDialogPrimitive.Popup.Props & {
-  size?: "default" | "sm"
-}) {
+}: AlertDialogContentProps) {
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Popup
-        data-slot="alert-dialog-content"
+      <AlertDialogContentPrimitive
         data-size={size}
         className={cn("ds-alert-dialog-content", className)}
         {...props}
+        render={authorWins(
+          "div",
+          { "data-slot": "alert-dialog-content" },
+          render
+        )}
       />
     </AlertDialogPortal>
   )
@@ -96,26 +171,37 @@ function AlertDialogMedia({
 
 function AlertDialogTitle({
   className,
+  render,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
+}: Omit<React.ComponentProps<typeof AlertDialogTitlePrimitive>, "className"> &
+  Cls) {
   return (
-    <AlertDialogPrimitive.Title
-      data-slot="alert-dialog-title"
+    <AlertDialogTitlePrimitive
       className={cn("ds-alert-dialog-title", className)}
       {...props}
+      render={authorWins("h2", { "data-slot": "alert-dialog-title" }, render)}
     />
   )
 }
 
 function AlertDialogDescription({
   className,
+  render,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
+}: Omit<
+  React.ComponentProps<typeof AlertDialogDescriptionPrimitive>,
+  "className"
+> &
+  Cls) {
   return (
-    <AlertDialogPrimitive.Description
-      data-slot="alert-dialog-description"
+    <AlertDialogDescriptionPrimitive
       className={cn("ds-alert-dialog-description", className)}
       {...props}
+      render={authorWins(
+        "p",
+        { "data-slot": "alert-dialog-description" },
+        render
+      )}
     />
   )
 }
@@ -137,15 +223,25 @@ function AlertDialogCancel({
   className,
   variant = "outline",
   size = "default",
+  nativeButton: _n,
   ...props
-}: AlertDialogPrimitive.Close.Props &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+}: Omit<React.ComponentProps<typeof AlertDialogClosePrimitive>, "className"> &
+  Cls &
+  Pick<React.ComponentProps<typeof Button>, "variant" | "size"> & {
+    /** Accepted for Base UI compatibility and ignored. */
+    nativeButton?: boolean
+  }) {
   return (
-    <AlertDialogPrimitive.Close
-      data-slot="alert-dialog-cancel"
+    <AlertDialogClosePrimitive
       className={cn(className)}
-      render={<Button variant={variant} size={size} />}
       {...props}
+      render={
+        <Button
+          variant={variant}
+          size={size}
+          data-slot="alert-dialog-cancel"
+        />
+      }
     />
   )
 }
