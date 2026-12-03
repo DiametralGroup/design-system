@@ -3931,7 +3931,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "select/basic",
         title: "Basic",
         description:
-          "Pass `items` on the root: without it `SelectValue` renders the raw value (`next`) rather than the selected item's label (`Next.js`).",
+          "Pass `items` on the root when the closed trigger should show something other than the item's own text (`+33` for \"France (+33)\"); without it `SelectValue` shows the selected item's text, read from the `SelectItem` children.",
       },
       {
         demo: "select/grouped",
@@ -3958,6 +3958,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Past the popup's `--available-height` the list scrolls and the arrow buttons appear on their own. The selected item still opens over the trigger, so the current answer stays put instead of jumping to the top of a long list.",
       },
+      {
+        demo: "select/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the select by its label with its value and items, `act()` picks an item by its label or value, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that picks Production, so the target never moves there. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       Select:
@@ -3965,7 +3971,7 @@ export const COMPONENTS: ComponentDoc[] = [
       SelectTrigger:
         'Full-width by default. It has `role="combobox"`, which is not named from its content, so it points `aria-labelledby` at the SelectValue it renders — passing your own `aria-label` overrides that.',
       SelectValue:
-        "Prints the label for the current value by looking it up in the root's `items`; with no `items` it prints the raw value. `placeholder` covers the empty state, and a function child replaces both.",
+        "Prints the label for the current value: the root's `items` entry when there is one, else the selected item's text. `placeholder` covers the empty state, and a function child (which receives the value) replaces both.",
       SelectContent:
         "Portals the popup and sizes it to `--anchor-width`, so a wide trigger gives a wide list. `alignItemWithTrigger` (default) aligns the selected item over the trigger and disables the open animation.",
       SelectLabel:

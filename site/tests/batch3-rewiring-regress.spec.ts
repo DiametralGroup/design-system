@@ -381,8 +381,9 @@ test.describe("phone-input", () => {
     await page.getByRole("option", { name: /\(\+32\)/ }).click()
     await expect(number).toHaveValue("612345678")
     await expect(country).toContainText("+32")
-    // Base UI's hidden input carries the form value.
-    await expect(root.locator('input[aria-hidden="true"]')).toHaveValue("BE")
+    // The select's hidden form control carries the form value (UI SDK
+    // renders it as a hidden textarea, ADR 0004; Base UI used an input).
+    await expect(root.locator('[data-slot="select-form-input"]')).toHaveValue("BE")
   })
 })
 
