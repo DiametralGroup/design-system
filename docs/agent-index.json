@@ -302,6 +302,10 @@
         {
           "demo": "combobox/multiple",
           "title": "Multiple, as chips"
+        },
+        {
+          "demo": "combobox/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

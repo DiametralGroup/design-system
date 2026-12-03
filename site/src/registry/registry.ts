@@ -426,6 +426,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`multiple` plus `ComboboxChips`/`ComboboxChip`/`ComboboxValue` — the same composition `MultiSelect` wraps.",
       },
+      {
+        demo: "combobox/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the combobox by its label with its value, `act()` picks an option by its label or value, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that assigns Salomé, so the reviewer never moves there. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding needs the full listbox-combobox pattern: the input filtering `.ds-combobox-item` rows as it's typed, arrow keys moving `data-highlighted` without committing, Enter/click committing the value and closing the popup, and Escape/outside-click closing without committing. `multiple` mode additionally tracks an array of values, rendering one `.ds-combobox-chip` per entry with its own remove button, and anchors the popup to the chips row (`useComboboxAnchor`) rather than the root so it follows the row as chips wrap onto a second line.",
