@@ -66,6 +66,7 @@ export const RUNTIME_DATA_ATTRIBUTES = new Set([
   // UI SDK's agent-bridge marker (ADR 0004). The React bridge reads it; no CSS
   // does, and the buildless HTML tab has no bridge to hide anything from.
   "data-agent-hidden",
+  "data-agent-confirm",
   // Generic runtime state a component sets on itself and styles in JS, or
   // identifiers with no styling meaning at all.
   "data-complete",

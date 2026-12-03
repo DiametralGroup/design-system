@@ -3754,6 +3754,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Icons are sized by the button's own `[&_svg]` rules — no wrapper classes needed.",
       },
+      {
+        demo: "button/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each button by its label with a `press` action, and `act()` presses it. An `onClick` that returns a Promise keeps the button pending until it settles, and its `details.source` is `\"agent\"`. \"Delete slide\" carries `data-agent-confirm`, so the bridge asks `allow`, which refuses it here. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "The one state worth wiring is `loading`: it has to disable the button and set `aria-busy=\"true\"` alongside the `.ds-button--loading` class, since the class alone only hides the label and paints the spinner — it doesn't stop a keyboard press or a form submit. `<ds-button>` already covers the plain `variant`/`type`/`disabled` contract for a static button; `loading`, `tone` and `block` have no web-component equivalent.",

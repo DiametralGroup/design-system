@@ -2898,6 +2898,10 @@
         {
           "demo": "button/icon",
           "title": "With icon and loading"
+        },
+        {
+          "demo": "button/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
