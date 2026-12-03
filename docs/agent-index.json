@@ -588,6 +588,10 @@
         {
           "demo": "form/sections",
           "title": "Sectioned form"
+        },
+        {
+          "demo": "form/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

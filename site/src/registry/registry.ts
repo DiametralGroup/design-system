@@ -747,6 +747,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "An async `onSubmit`: read the values before the first `await`, since `event.currentTarget` is null once the handler yields. The server's answer lands in the same error state a client check would use.",
       },
+      {
+        demo: "form/agent",
+        title: "Operated by an agent",
+        description:
+          "The agent bridge fills a form through its controls and presses its buttons — the form itself is plain markup. The submit button carries `data-agent-confirm`, so an `allow()` that refuses confirm steps keeps sending the invoice with the person.",
+      },
     ],
     wiring:
       "The behavior worth wiring is server-side error propagation: submit is intercepted, and whatever the submit handler returns as an errors map (field name to message) has to be distributed automatically to each field — setting `aria-invalid` and rendering the message next to the matching input — rather than a page hand-wiring each field's error display itself.",
