@@ -2112,6 +2112,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           '`side="bottom"` on `PopoverContent`, so the panel points at what it explains.',
       },
+      {
+        demo: "popover/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each popover by its title with `setOpen` and `press` actions, and `act()` opens it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Billing\", so that popover stays closed. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding has to toggle `aria-expanded` on the trigger and an open/closed state (e.g. `data-open`) on the popup, position the popup relative to the trigger and re-anchor it on scroll/resize, and dismiss on outside click or Escape — returning focus to the trigger on close.",

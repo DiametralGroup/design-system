@@ -1682,6 +1682,10 @@
         {
           "demo": "popover/basic",
           "title": "Anchored detail"
+        },
+        {
+          "demo": "popover/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
