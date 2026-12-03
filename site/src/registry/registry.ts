@@ -83,6 +83,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`tone` reaches the trigger only — the actions stay neutral so the dial reads as one accent rather than a stack of them. It is `primary` or `danger` here, the two the incumbent button has; the source's eight-tone scale arrives with batch 7. A `disabled` action greys out and refuses activation but stays arrow-reachable and `aria-disabled`, so a reader learns it exists instead of finding a gap.",
       },
+      {
+        demo: "speed-dial/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's menu, so the agent bridge sees it: `snapshot()` lists the dial by its `label` with `setOpen` and `press` actions, and `act()` opens it and presses an action by its text — the action's `onClick` runs as it would for a person. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses \"Delete report\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       SpeedDial:
@@ -91,7 +97,7 @@ export const COMPONENTS: ComponentDoc[] = [
         "The whole row is the menu item — label chip and glyph box together — so the label is the accessible name and the box needs none.",
     },
     wiring:
-      "The trigger's `aria-expanded` drives which glyph shows (`.ds-speed-dial-icon` vs `.ds-speed-dial-icon-close`) — nothing else marks open state — so a from-scratch binding must toggle it itself on click, plus close on Escape or an outside click and return focus to the trigger. It also needs arrow-key roving focus across `.ds-speed-dial-action` rows and to close the menu after an action fires, since these are Base UI Menu's semantics, not CSS.",
+      "The trigger's `aria-expanded` drives which glyph shows (`.ds-speed-dial-icon` vs `.ds-speed-dial-icon-close`) — nothing else marks open state — so a from-scratch binding must toggle it itself on click, plus close on Escape or an outside click and return focus to the trigger. It also needs arrow-key roving focus across `.ds-speed-dial-action` rows and to close the menu after an action fires, since these are the menu's semantics (UI SDK's `Menu`), not CSS.",
   },
   {
     slug: "split-button",
@@ -1302,7 +1308,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "menubar/sectioned",
         title: "A long menu, sectioned",
         description:
-          "Once a menu passes half a dozen entries it needs headings. `MenubarLabel` is a group part — Base UI reads the group context above it, so it goes inside the `MenubarGroup` it names rather than beside it.",
+          "Once a menu passes half a dozen entries it needs headings. `MenubarLabel` is a group part — the menu reads the group context above it, so it goes inside the `MenubarGroup` it names rather than beside it.",
       },
       {
         demo: "menubar/with-state",
@@ -1319,9 +1325,9 @@ export const COMPONENTS: ComponentDoc[] = [
     ],
     parts: {
       Menubar:
-        "Base UI's menubar root: it owns the bar's one tab stop and the arrow-key traversal between menus. A `MenubarMenu` outside it still opens, but as an isolated dropdown with a tab stop of its own.",
+        "UI SDK's menubar root: it owns the bar's one tab stop and the arrow-key traversal between menus. A `MenubarMenu` outside it still opens, but as an isolated dropdown with a tab stop of its own.",
       MenubarMenu:
-        "A Base UI `Menu` root — `open`, `onOpenChange`, `modal`. This repo's incumbent `Dropdown` is click-toggled with no submenus and no checkable rows, which is why the menus here are built on the primitive rather than on it.",
+        "A UI SDK `Menu` root — `open`, `onOpenChange`, `modal`. This repo's incumbent `Dropdown` is click-toggled with no submenus and no checkable rows, which is why the menus here are built on the primitive rather than on it.",
       MenubarContent:
         "Mounts its own portal and positioner, so the tree stops at Menu → Trigger → Content. It is a `.ds-menu`, so it never narrows below that surface's 180px — which is what a short trigger like File actually reads from.",
       MenubarItem:
@@ -1734,7 +1740,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "theme-switcher/dropdown",
         title: "Dropdown",
         description:
-          "The discoverable compact form: an icon-and-caret trigger opening a radio menu on `.ds-menu`, so every mode is visible and one click away. The source built this on its own `dropdown-menu`, which is held — the rows are Base UI `Menu` radio items in this repo's menu vocabulary, the same re-wiring batch 1's menubar made.",
+          "The discoverable compact form: an icon-and-caret trigger opening a radio menu on `.ds-menu`, so every mode is visible and one click away. The source built this on its own `dropdown-menu`, which is held — the rows are `DropdownMenuRadioItem`s (UI SDK menu radio items), the same re-wiring batch 1's menubar made.",
       },
       {
         demo: "theme-switcher/in-toolbar",
@@ -1751,7 +1757,7 @@ export const COMPONENTS: ComponentDoc[] = [
     ],
     parts: {
       ThemeSwitcher:
-        "Built on `Segmented` for the default variant, `IconButton` for `cycle` and Base UI `Menu` for `dropdown` — the source's own toggle-group and dropdown-menu are both held. The segmented cells carry a visible word beside the glyph rather than an icon-only `aria-label`, since `Segmented` takes a label node; the source's sliding indicator goes with the toggle cells it was pitched against.",
+        "Built on `Segmented` for the default variant, `IconButton` for `cycle` and `DropdownMenu` (UI SDK's menu) for `dropdown` — the source's own toggle-group and dropdown-menu are both held. The segmented cells carry a visible word beside the glyph rather than an icon-only `aria-label`, since `Segmented` takes a label node; the source's sliding indicator goes with the toggle cells it was pitched against.",
     },
     wiring:
       "All three footprints are fully controlled (`value`/`onValueChange` required) and each wires a different real interaction: `segmented` is a `Segmented` group where clicking the already-active cell is a no-op; `cycle` is one button whose click advances to the *next* mode in the light → dark → system cycle, with the icon showing the current mode and the label announcing the next; `dropdown` opens a radio-style menu (`Menu.RadioGroup`) where picking a mode closes the menu (`closeOnClick`) and calls `onValueChange`. None of the three include the theme's actual storage or system-preference resolution — that stays app-side.",
@@ -2010,12 +2016,18 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A submenu keeps a long tail of destinations out of the first menu, and opens on hover or on ArrowRight. `ContextMenuCheckboxItem` is the state row: it stays open on activation, unlike a plain item.",
       },
+      {
+        demo: "context-menu/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's menu, so the agent bridge sees it: `snapshot()` lists the menu by its trigger's name with `setOpen` and `press` actions, and `act()` opens it and presses an item by its text — the item's `onClick` runs as it would for a person. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses \"Delete\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       ContextMenuTrigger:
         "The region that answers the right-click, so the guarded markup goes *inside* it. Pass `render` to make it the real element — a table row, a list item, a canvas — rather than wrapping one in a div that changes the layout.",
       ContextMenuContent:
-        "Mounts its own portal and positioner, and positions at the pointer rather than to an anchor: `side`/`align` shift it from there, they do not attach it to the trigger's edge.",
+        "Positions itself in the top layer, at the pointer rather than to an anchor: `side`/`align` shift it from there, they do not attach it to the trigger's edge.",
       ContextMenuLabel:
         "Names the menu's subject. A context menu's subject is whatever was clicked and nothing on screen says so once the menu covers it, which is why this earns its row here and not in a dropdown.",
       ContextMenuItem:
@@ -2057,7 +2069,7 @@ export const COMPONENTS: ComponentDoc[] = [
       "DialogClose",
     ],
     description:
-      "Base UI's dialog, composed from parts. `Modal` stays the default for a focused task.",
+      "UI SDK's dialog, composed from parts. `Modal` stays the default for a focused task.",
     examples: [
       {
         demo: "dialog-primitive/basic",
@@ -2078,6 +2090,12 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "dialog-primitive/long-content",
         title: "Long content",
         description: "A body long enough to scroll inside `DialogContent` rather than the page.",
+      },
+      {
+        demo: "dialog-primitive/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each dialog by its title with `setOpen` and `press` actions, and `act()` opens it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Delete deck\", so that dialog stays closed. `Sheet` is built on the same dialog and is read the same way. The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:
@@ -2118,6 +2136,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A `DropdownMenuCheckboxItem`, a `DropdownMenuRadioGroup`, a `DropdownMenuShortcut` and a `DropdownMenuSub` — the rest of the anatomy.",
       },
+      {
+        demo: "dropdown-menu/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's menu, so the agent bridge sees it: `snapshot()` lists the menu by its trigger's text with `setOpen` and `press` actions, and `act()` opens it and presses an item by its text — the item's `onClick` runs as it would for a person. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses \"Delete\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding needs the full menu interaction: the trigger toggling `aria-expanded` and opening the popup, arrow-key navigation between items, a `DropdownMenuSub` opening on hover or ArrowRight and closing on ArrowLeft/Escape, and `DropdownMenuCheckboxItem`/`DropdownMenuRadioItem` toggling their own `aria-checked` and reporting back into whatever owns the selection.",
@@ -2133,7 +2157,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "hover-card/basic",
         title: "On a link",
         description:
-          "Built on Base UI's `PreviewCard`. It opens on hover and on keyboard focus, but is still supplementary — never put anything essential only in here.",
+          "Built on UI SDK's `HoverCard`. It opens on hover and on keyboard focus, but is still supplementary — never put anything essential only in here.",
       },
       {
         demo: "hover-card/with-avatar",
@@ -2147,12 +2171,18 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "A glossary card for a dashboard: the label explains how its number is computed, instead of a legend nobody reads. `delay` is set on the trigger — 600ms is too long a wait when the reader is scanning a row of figures.",
       },
+      {
+        demo: "hover-card/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each card by its trigger's text with `setOpen` and `press` (its trigger) actions, and `act()` opens it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Client contact\", so that card stays closed. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       HoverCardTrigger:
-        "Owns the timing: `delay` and `closeDelay` are trigger props, not root props, so two triggers can behave differently in one view. It renders an `a` by default — pass `render` when the trigger is really a button.",
+        "Takes the timing: `delay` and `closeDelay` on the trigger, as Base UI had them, are handed up to the card (UI SDK keeps them on the root; `HoverCard` takes them too). It renders an `a` by default — pass `render` when the trigger is really a button.",
       HoverCardContent:
-        "Renders its own portal and positioner, so positioning props are accepted here. Opening does not move focus into the card, so anything interactive inside it is pointer-only — keep actions out.",
+        "Positions itself in the top layer, so positioning props are accepted here. Opening does not move focus into the card, so anything interactive inside it is pointer-only — keep actions out.",
     },
     wiring:
       "Unlike a click-toggled popover, the trigger here is hover/focus: opening after a short delay and closing on a separate delay once the pointer leaves (or immediately on Escape/blur). A binding has to implement those open/close delay timers itself and toggle the panel's open state accordingly — a plain CSS `:hover` rule can't reproduce a panel that outlives the pointer leaving the trigger.",
@@ -2177,6 +2207,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Anchored detail",
         description:
           '`side="bottom"` on `PopoverContent`, so the panel points at what it explains.',
+      },
+      {
+        demo: "popover/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each popover by its title with `setOpen` and `press` actions, and `act()` opens it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Billing\", so that popover stays closed. The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:
@@ -4750,12 +4786,18 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "The overflow escape hatch: narrow rows clip with `truncate` and the tooltip carries the full string. `render` puts the trigger on the row's own button, which is what keeps the label reachable by keyboard rather than by pointer alone.",
       },
+      {
+        demo: "tooltip/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each tooltip by its text with `setOpen` and `press` (its trigger) actions, and `act()` shows it. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Delete slide\", so that tooltip stays hidden. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       TooltipProvider:
-        "Optional, and it changes the timing: it defaults `delay` to 0, where a provider-less trigger waits Base UI's 600ms. Wrap the group of tooltips that should share one delay, not the whole app.",
+        "Optional, and it changes the timing: it defaults `delay` to 0, where a provider-less tooltip waits UI SDK's 600ms. Tooltips group without it (the next one in a row opens at once), so it only carries the delay. Wrap the group of tooltips that should share one delay, not the whole app.",
       TooltipTrigger:
-        "`delay` and `closeDelay` are trigger props, so one control can be slower than the rest of its group. A tooltip on a `disabled` element never opens — the element emits no pointer events.",
+        "`delay` and `closeDelay` are `Tooltip` props (Base UI took them on the trigger; a trigger's are now ignored). It opens on hover and on keyboard focus, not on a pointer or programmatic focus. A tooltip on a `disabled` element never opens — the element emits no pointer events.",
       TooltipContent:
         "Renders the portal, positioner and arrow together, so positioning props belong here. A nested `Kbd` is re-styled and the trailing padding tightened by the popup's own `data-[slot=kbd]` rules — nothing to pass.",
     },

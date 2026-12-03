@@ -1,34 +1,108 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK's dialog rather than incoming's
+// Base UI dialog, so the agent bridge can read, open and close it. Same
+// exports, same `.ds-sheet-*` classes and `data-slot`s, same `data-side`,
+// `data-starting-style`/`data-ending-style`. UI SDK has no Portal part: popups
+// render in the top layer, and the content renders into <body> (`container`)
+// where Base UI's portal put it.
 import * as React from "react"
-import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
-
-import { cn } from "../lib/utils.js"
-import { Button } from "./button.js"
+import {
+  Dialog as SheetPrimitive,
+  DialogBackdrop as SheetBackdropPrimitive,
+  DialogClose as SheetClosePrimitive,
+  DialogContent as SheetContentPrimitive,
+  DialogDescription as SheetDescriptionPrimitive,
+  DialogTitle as SheetTitlePrimitive,
+  DialogTrigger as SheetTriggerPrimitive,
+  type DialogProps as SheetPrimitiveProps,
+} from "@ui-sdk/react/dialog"
 import { XIcon } from "@phosphor-icons/react"
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
-}
+import {
+  authorWins,
+  bodyContainer,
+  declareUiSdkLayerFirst,
+  lendContentSlot,
+} from "../lib/ui-sdk.js"
+import { plainTriggerButton } from "../lib/trigger-button.js"
+import { cn } from "../lib/utils.js"
+import { Button } from "./button.js"
 
-function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
-}
+declareUiSdkLayerFirst()
 
-function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
-}
+type Cls = { className?: string }
 
-function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
-}
+export type SheetProps = SheetPrimitiveProps
 
-function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+function Sheet({ container, ...props }: SheetProps) {
   return (
-    <SheetPrimitive.Backdrop
-      data-slot="sheet-overlay"
+    <SheetPrimitive
+      container={container === undefined ? bodyContainer() : container}
+      {...props}
+    />
+  )
+}
+
+function SheetTrigger({
+  nativeButton: _n,
+  render,
+  ...props
+}: React.ComponentProps<typeof SheetTriggerPrimitive> & {
+  /** Accepted for Base UI compatibility and ignored. */
+  nativeButton?: boolean
+}) {
+  return (
+    <SheetTriggerPrimitive
+      {...props}
+      render={authorWins(
+        "button",
+        { "data-slot": "sheet-trigger" },
+        plainTriggerButton(render)
+      )}
+    />
+  )
+}
+
+function SheetClose({
+  nativeButton: _n,
+  render,
+  ...props
+}: React.ComponentProps<typeof SheetClosePrimitive> & {
+  /** Accepted for Base UI compatibility and ignored. */
+  nativeButton?: boolean
+}) {
+  return (
+    <SheetClosePrimitive
+      {...props}
+      render={authorWins("button", { "data-slot": "sheet-close" }, render)}
+    />
+  )
+}
+
+/* Base UI's Portal. The root's `container` (<body> by default) already moves
+   the popup, so this only keeps the export. */
+function SheetPortal({
+  children,
+}: {
+  children?: React.ReactNode
+  container?: unknown
+  keepMounted?: boolean
+}) {
+  return <>{children}</>
+}
+
+function SheetOverlay({
+  className,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof SheetBackdropPrimitive>, "className"> &
+  Cls) {
+  return (
+    <SheetBackdropPrimitive
       className={cn("ds-sheet-overlay", className)}
       {...props}
+      render={authorWins("div", { "data-slot": "sheet-overlay" }, render)}
     />
   )
 }
@@ -38,41 +112,55 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  render,
+  "data-slot": dataSlot = "sheet-content",
   ...props
-}: SheetPrimitive.Popup.Props & {
-  side?: "top" | "right" | "bottom" | "left"
-  showCloseButton?: boolean
-}) {
+}: Omit<
+  React.ComponentProps<typeof SheetContentPrimitive>,
+  "className" | "children"
+> &
+  Cls & {
+    children?: React.ReactNode
+    side?: "top" | "right" | "bottom" | "left"
+    showCloseButton?: boolean
+    "data-slot"?: string
+  }) {
   return (
     <SheetPortal>
       <SheetOverlay />
-      <SheetPrimitive.Popup
-        data-slot="sheet-content"
+      <SheetContentPrimitive
         data-side={side}
         className={cn(
           "ds-sheet-content bg-popover text-popover-foreground data-[side=left]:w-3/4 data-[side=right]:w-3/4",
           className
         )}
         {...props}
+        onKeyDownCapture={(event: React.KeyboardEvent<HTMLDivElement>) => {
+          lendContentSlot(event.currentTarget, "dialog-content")
+          props.onKeyDownCapture?.(event)
+        }}
+        render={authorWins("div", { "data-slot": dataSlot }, render)}
       >
-        {children}
-        {showCloseButton && (
-          <SheetPrimitive.Close
-            data-slot="sheet-close"
-            render={
-              <Button
-                variant="ghost"
-                className="ds-sheet-close"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon
-            />
-            <span className="sr-only">Close</span>
-          </SheetPrimitive.Close>
+        {() => (
+          <>
+            {children}
+            {showCloseButton && (
+              <SheetClose
+                render={
+                  <Button
+                    variant="ghost"
+                    className="ds-sheet-close"
+                    size="icon-sm"
+                  />
+                }
+              >
+                <XIcon />
+                <span className="sr-only">Close</span>
+              </SheetClose>
+            )}
+          </>
         )}
-      </SheetPrimitive.Popup>
+      </SheetContentPrimitive>
     </SheetPortal>
   )
 }
@@ -97,25 +185,31 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
+function SheetTitle({
+  className,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof SheetTitlePrimitive>, "className"> & Cls) {
   return (
-    <SheetPrimitive.Title
-      data-slot="sheet-title"
+    <SheetTitlePrimitive
       className={cn("ds-sheet-title", className)}
       {...props}
+      render={authorWins("h2", { "data-slot": "sheet-title" }, render)}
     />
   )
 }
 
 function SheetDescription({
   className,
+  render,
   ...props
-}: SheetPrimitive.Description.Props) {
+}: Omit<React.ComponentProps<typeof SheetDescriptionPrimitive>, "className"> &
+  Cls) {
   return (
-    <SheetPrimitive.Description
-      data-slot="sheet-description"
+    <SheetDescriptionPrimitive
       className={cn("ds-sheet-description", className)}
       {...props}
+      render={authorWins("p", { "data-slot": "sheet-description" }, render)}
     />
   )
 }

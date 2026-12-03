@@ -1,18 +1,23 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK's menubar rather than incoming's
+// Base UI menubar, around the UI SDK-built DropdownMenu, so the agent bridge
+// can read each menu. Same exports, `.ds-menubar-*` classes and `data-slot`s.
 import * as React from "react"
-import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
+import { Menubar as MenubarPrimitive } from "@ui-sdk/react/menubar"
 
+import { authorWins } from "../lib/ui-sdk.js"
 import { cn } from "../lib/utils.js"
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuPortal,
   DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
@@ -20,14 +25,19 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./dropdown-menu.js"
-import { CheckIcon } from "@phosphor-icons/react"
 
-function Menubar({ className, ...props }: MenubarPrimitive.Props) {
+function Menubar({
+  className,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof MenubarPrimitive>, "className"> & {
+  className?: string
+}) {
   return (
     <MenubarPrimitive
-      data-slot="menubar"
       className={cn("ds-menubar", className)}
       {...props}
+      render={authorWins("div", { "data-slot": "menubar" }, render)}
     />
   )
 }
@@ -99,32 +109,18 @@ function MenubarItem({
 
 function MenubarCheckboxItem({
   className,
-  children,
-  checked,
   inset,
   ...props
-}: MenuPrimitive.CheckboxItem.Props & {
-  inset?: boolean
-}) {
+}: React.ComponentProps<typeof DropdownMenuCheckboxItem>) {
   return (
-    <MenuPrimitive.CheckboxItem
+    <DropdownMenuCheckboxItem
       data-slot="menubar-checkbox-item"
-      data-inset={inset}
+      inset={inset}
       className={cn("ds-menubar-checkbox-item", className)}
-      checked={checked}
+      indicatorClassName="ds-menubar-item-indicator"
+      indicatorSlot="menubar-checkbox-item-indicator"
       {...props}
-    >
-      <span
-        className="ds-menubar-item-indicator"
-        data-slot="menubar-checkbox-item-indicator"
-      >
-        <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon
-          />
-        </MenuPrimitive.CheckboxItemIndicator>
-      </span>
-      {children}
-    </MenuPrimitive.CheckboxItem>
+    />
   )
 }
 
@@ -136,30 +132,18 @@ function MenubarRadioGroup({
 
 function MenubarRadioItem({
   className,
-  children,
   inset,
   ...props
-}: MenuPrimitive.RadioItem.Props & {
-  inset?: boolean
-}) {
+}: React.ComponentProps<typeof DropdownMenuRadioItem>) {
   return (
-    <MenuPrimitive.RadioItem
+    <DropdownMenuRadioItem
       data-slot="menubar-radio-item"
-      data-inset={inset}
+      inset={inset}
       className={cn("ds-menubar-radio-item", className)}
+      indicatorClassName="ds-menubar-item-indicator"
+      indicatorSlot="menubar-radio-item-indicator"
       {...props}
-    >
-      <span
-        className="ds-menubar-item-indicator"
-        data-slot="menubar-radio-item-indicator"
-      >
-        <MenuPrimitive.RadioItemIndicator>
-          <CheckIcon
-          />
-        </MenuPrimitive.RadioItemIndicator>
-      </span>
-      {children}
-    </MenuPrimitive.RadioItem>
+    />
   )
 }
 

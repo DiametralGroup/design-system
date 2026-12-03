@@ -1,17 +1,73 @@
 "use client"
 
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// popover, so the agent bridge can read, open and close it. Same exports, same
+// `.ds-popover-*` classes and `data-slot`s, same `data-open`/`data-closed`/
+// `data-side`. UI SDK has no Positioner or Portal part: the content positions
+// itself in the top layer (the `.ds-popover-positioner` wrapper is gone; it only
+// carried a z-index) and renders into <body> (`container`) where Base UI's
+// portal put it.
 import * as React from "react"
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+import {
+  Popover as PopoverPrimitive,
+  PopoverContent as PopoverContentPrimitive,
+  PopoverDescription as PopoverDescriptionPrimitive,
+  PopoverTitle as PopoverTitlePrimitive,
+  PopoverTrigger as PopoverTriggerPrimitive,
+  type PopoverProps as PopoverPrimitiveProps,
+} from "@ui-sdk/react/popover"
 
+import {
+  authorWins,
+  bodyContainer,
+  declareUiSdkLayerFirst,
+  toSdkFocus,
+  toSdkSide,
+  type FocusTarget,
+  type PopoverSide,
+} from "../lib/ui-sdk.js"
+import { plainTriggerButton } from "../lib/trigger-button.js"
 import { cn } from "../lib/utils.js"
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />
+declareUiSdkLayerFirst()
+
+type Cls = { className?: string }
+
+export type { PopoverSide }
+
+export type PopoverProps = PopoverPrimitiveProps
+
+function Popover({ container, ...props }: PopoverProps) {
+  return (
+    <PopoverPrimitive
+      container={container === undefined ? bodyContainer() : container}
+      {...props}
+    />
+  )
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+function PopoverTrigger({
+  nativeButton: _n,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof PopoverTriggerPrimitive>, "children"> & {
+  children?: React.ReactNode
+  /** Accepted for Base UI compatibility and ignored. */
+  nativeButton?: boolean
+}) {
+  return (
+    <PopoverTriggerPrimitive
+      {...props}
+      render={authorWins(
+        "button",
+        { "data-slot": (props as { "data-slot"?: string })["data-slot"] },
+        plainTriggerButton(render)
+      )}
+    />
+  )
 }
+
+type ContentProps = React.ComponentProps<typeof PopoverContentPrimitive>
 
 function PopoverContent({
   className,
@@ -19,28 +75,33 @@ function PopoverContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  initialFocus,
+  finalFocus,
+  render,
   ...props
-}: PopoverPrimitive.Popup.Props &
-  Pick<
-    PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+}: Omit<
+  ContentProps,
+  "className" | "side" | "initialFocus" | "finalFocus" | "children"
+> &
+  Cls & {
+    side?: PopoverSide
+    initialFocus?: FocusTarget<ContentProps["initialFocus"]>
+    finalFocus?: FocusTarget<ContentProps["finalFocus"]>
+    children?: React.ReactNode
+    "data-slot"?: string
+  }) {
   return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="ds-popover-positioner"
-      >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          className={cn("ds-popover-content", className)}
-          {...props}
-        />
-      </PopoverPrimitive.Positioner>
-    </PopoverPrimitive.Portal>
+    <PopoverContentPrimitive
+      align={align}
+      alignOffset={alignOffset}
+      side={toSdkSide(side)}
+      sideOffset={sideOffset}
+      initialFocus={toSdkFocus(initialFocus)}
+      finalFocus={toSdkFocus(finalFocus)}
+      className={cn("ds-popover-content", className)}
+      {...props}
+      render={authorWins("div", { "data-slot": props["data-slot"] }, render)}
+    />
   )
 }
 
@@ -54,10 +115,13 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+function PopoverTitle({
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof PopoverTitlePrimitive>, "className"> &
+  Cls) {
   return (
-    <PopoverPrimitive.Title
-      data-slot="popover-title"
+    <PopoverTitlePrimitive
       className={cn("ds-popover-title", className)}
       {...props}
     />
@@ -67,10 +131,10 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
 function PopoverDescription({
   className,
   ...props
-}: PopoverPrimitive.Description.Props) {
+}: Omit<React.ComponentProps<typeof PopoverDescriptionPrimitive>, "className"> &
+  Cls) {
   return (
-    <PopoverPrimitive.Description
-      data-slot="popover-description"
+    <PopoverDescriptionPrimitive
       className={cn("ds-popover-description", className)}
       {...props}
     />

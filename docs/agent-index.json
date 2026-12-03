@@ -24,6 +24,10 @@
         {
           "demo": "speed-dial/tone",
           "title": "Brand tone"
+        },
+        {
+          "demo": "speed-dial/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1591,6 +1595,10 @@
         {
           "demo": "context-menu/with-submenu",
           "title": "Checkbox and submenu"
+        },
+        {
+          "demo": "context-menu/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1625,7 +1633,7 @@
         "DialogDescription",
         "DialogClose"
       ],
-      "description": "Base UI's dialog, composed from parts. `Modal` stays the default for a focused task.",
+      "description": "UI SDK's dialog, composed from parts. `Modal` stays the default for a focused task.",
       "url": "https://diametralgroup.github.io/design-system/docs/dialog-primitive",
       "examples": [
         {
@@ -1643,6 +1651,10 @@
         {
           "demo": "dialog-primitive/long-content",
           "title": "Long content"
+        },
+        {
+          "demo": "dialog-primitive/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1677,6 +1689,10 @@
         {
           "demo": "dropdown-menu/complex",
           "title": "Checkboxes, radios and a submenu"
+        },
+        {
+          "demo": "dropdown-menu/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1704,6 +1720,10 @@
         {
           "demo": "hover-card/definition",
           "title": "Metric definition"
+        },
+        {
+          "demo": "hover-card/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1726,6 +1746,10 @@
         {
           "demo": "popover/basic",
           "title": "Anchored detail"
+        },
+        {
+          "demo": "popover/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3603,6 +3627,10 @@
         {
           "demo": "tooltip/truncated",
           "title": "Clipped labels"
+        },
+        {
+          "demo": "tooltip/agent",
+          "title": "Operated by an agent"
         }
       ]
     }
