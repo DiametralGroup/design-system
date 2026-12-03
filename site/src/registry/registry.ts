@@ -1788,6 +1788,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Three rows, one open at mount. `defaultValue` takes the item's `value`, not its index.",
       },
+      {
+        demo: "accordion/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists the accordion with its open values and its sections as items, `act()` opens a section named by its label (`{ ref: \"Budget\", action: \"open\" }`), and `onValueChange` reports `details.source === \"agent\"`. A step that names a control inside a closed section opens the section first. The bridge's `allow` callback refuses any step on Contract. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding must toggle `aria-expanded` on `.ds-accordion-trigger` on click — the down/up chevron icons key off `[aria-expanded=\"true\"]` — and show or hide the matching `.ds-accordion-content` by swapping `data-open`/`data-closed` on it. Unless every item is allowed to stay open, the same click handler has to close any other item's panel, since only one accordion item opens at a time by default.",
@@ -1824,6 +1830,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Controlled",
         description:
           "Driving `open` yourself lets the toggle live outside the collapsible — here a show-more button beneath the list.",
+      },
+      {
+        demo: "collapsible/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each collapsible by its trigger's text with its `open` state, `act()` opens it with `setOpen`, and `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Access token\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     parts: {
