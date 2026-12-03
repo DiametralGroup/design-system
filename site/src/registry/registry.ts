@@ -1254,7 +1254,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "menubar/sectioned",
         title: "A long menu, sectioned",
         description:
-          "Once a menu passes half a dozen entries it needs headings. `MenubarLabel` is a group part — Base UI reads the group context above it, so it goes inside the `MenubarGroup` it names rather than beside it.",
+          "Once a menu passes half a dozen entries it needs headings. `MenubarLabel` is a group part — the menu reads the group context above it, so it goes inside the `MenubarGroup` it names rather than beside it.",
       },
       {
         demo: "menubar/with-state",
@@ -1271,9 +1271,9 @@ export const COMPONENTS: ComponentDoc[] = [
     ],
     parts: {
       Menubar:
-        "Base UI's menubar root: it owns the bar's one tab stop and the arrow-key traversal between menus. A `MenubarMenu` outside it still opens, but as an isolated dropdown with a tab stop of its own.",
+        "UI SDK's menubar root: it owns the bar's one tab stop and the arrow-key traversal between menus. A `MenubarMenu` outside it still opens, but as an isolated dropdown with a tab stop of its own.",
       MenubarMenu:
-        "A Base UI `Menu` root — `open`, `onOpenChange`, `modal`. This repo's incumbent `Dropdown` is click-toggled with no submenus and no checkable rows, which is why the menus here are built on the primitive rather than on it.",
+        "A UI SDK `Menu` root — `open`, `onOpenChange`, `modal`. This repo's incumbent `Dropdown` is click-toggled with no submenus and no checkable rows, which is why the menus here are built on the primitive rather than on it.",
       MenubarContent:
         "Mounts its own portal and positioner, so the tree stops at Menu → Trigger → Content. It is a `.ds-menu`, so it never narrows below that surface's 180px — which is what a short trigger like File actually reads from.",
       MenubarItem:
@@ -1674,7 +1674,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "theme-switcher/dropdown",
         title: "Dropdown",
         description:
-          "The discoverable compact form: an icon-and-caret trigger opening a radio menu on `.ds-menu`, so every mode is visible and one click away. The source built this on its own `dropdown-menu`, which is held — the rows are Base UI `Menu` radio items in this repo's menu vocabulary, the same re-wiring batch 1's menubar made.",
+          "The discoverable compact form: an icon-and-caret trigger opening a radio menu on `.ds-menu`, so every mode is visible and one click away. The source built this on its own `dropdown-menu`, which is held — the rows are `DropdownMenuRadioItem`s (UI SDK menu radio items), the same re-wiring batch 1's menubar made.",
       },
       {
         demo: "theme-switcher/in-toolbar",
@@ -1691,7 +1691,7 @@ export const COMPONENTS: ComponentDoc[] = [
     ],
     parts: {
       ThemeSwitcher:
-        "Built on `Segmented` for the default variant, `IconButton` for `cycle` and Base UI `Menu` for `dropdown` — the source's own toggle-group and dropdown-menu are both held. The segmented cells carry a visible word beside the glyph rather than an icon-only `aria-label`, since `Segmented` takes a label node; the source's sliding indicator goes with the toggle cells it was pitched against.",
+        "Built on `Segmented` for the default variant, `IconButton` for `cycle` and `DropdownMenu` (UI SDK's menu) for `dropdown` — the source's own toggle-group and dropdown-menu are both held. The segmented cells carry a visible word beside the glyph rather than an icon-only `aria-label`, since `Segmented` takes a label node; the source's sliding indicator goes with the toggle cells it was pitched against.",
     },
     wiring:
       "All three footprints are fully controlled (`value`/`onValueChange` required) and each wires a different real interaction: `segmented` is a `Segmented` group where clicking the already-active cell is a no-op; `cycle` is one button whose click advances to the *next* mode in the light → dark → system cycle, with the icon showing the current mode and the label announcing the next; `dropdown` opens a radio-style menu (`Menu.RadioGroup`) where picking a mode closes the menu (`closeOnClick`) and calls `onValueChange`. None of the three include the theme's actual storage or system-preference resolution — that stays app-side.",
@@ -2051,6 +2051,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Checkboxes, radios and a submenu",
         description:
           "A `DropdownMenuCheckboxItem`, a `DropdownMenuRadioGroup`, a `DropdownMenuShortcut` and a `DropdownMenuSub` — the rest of the anatomy.",
+      },
+      {
+        demo: "dropdown-menu/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's menu, so the agent bridge sees it: `snapshot()` lists the menu by its trigger's text with `setOpen` and `press` actions, and `act()` opens it and presses an item by its text — the item's `onClick` runs as it would for a person. `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses \"Delete\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     wiring:

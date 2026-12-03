@@ -1633,6 +1633,10 @@
         {
           "demo": "dropdown-menu/complex",
           "title": "Checkboxes, radios and a submenu"
+        },
+        {
+          "demo": "dropdown-menu/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
