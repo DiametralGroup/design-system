@@ -547,6 +547,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "`NumberFieldScrubArea` wraps the label — drag it to change the value, the way a design tool's number fields do.",
       },
+      {
+        demo: "number-field/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK's number input, so the agent bridge sees it: `snapshot()` reads each field by its label and value, `act()` sets it with `setValue` or steps it with `increment`/`decrement`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Day rate\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A binding has to parse and clamp the input's typed value against `min`/`max`/`step`, format it back for display, and disable (`data-disabled`/`aria-disabled`) the increment/decrement buttons at those bounds. It also owns the scrub area: pointer-drag on it should adjust the value by drag delta rather than by click, hide the system cursor, and move the cursor element to track the pointer.",

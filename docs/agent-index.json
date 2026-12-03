@@ -417,6 +417,10 @@
         {
           "demo": "number-field/with-scrub",
           "title": "With a scrub area"
+        },
+        {
+          "demo": "number-field/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
