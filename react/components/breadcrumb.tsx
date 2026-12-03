@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
+import { mergeProps, useRender } from "../lib/use-render.js"
 
 import { cn } from "../lib/utils.js"
 import { CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react"
