@@ -943,6 +943,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "A file tree",
         description: "Two levels open at mount via `defaultOpen`.",
       },
+      {
+        demo: "tree/agent",
+        title: "Operated by an agent",
+        description:
+          "Each `TreeItem` is a UI SDK collapsible, so the agent bridge sees every branch: `snapshot()` reads it by its trigger text with its `open` state, `act()` opens it with `setOpen`, and `onOpenChange` reports `details.source === \"agent\"`. A step that names a control inside a closed branch opens the branch first. The bridge's `allow` callback refuses any step on `secrets`. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding toggles `TreeItemTrigger`'s open state (its caret swaps `.ds-tree-item-trigger-caret-right`/`-down` off it) on click/Space/Enter, showing or hiding the matching `TreeItemContent` `<ul role=\"group\">`. Per `docs/absorption/corrections.md`'s batch-13 row this is deliberately as far as it goes — there's no roving tabindex or arrow-key expand/collapse to replicate; Tab visits every trigger and that's the accepted, shipped behavior.",

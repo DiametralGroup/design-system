@@ -752,6 +752,10 @@
         {
           "demo": "tree/basic",
           "title": "A file tree"
+        },
+        {
+          "demo": "tree/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
