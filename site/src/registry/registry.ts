@@ -943,6 +943,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "A file tree",
         description: "Two levels open at mount via `defaultOpen`.",
       },
+      {
+        demo: "tree/agent",
+        title: "Operated by an agent",
+        description:
+          "Each `TreeItem` is a UI SDK collapsible, so the agent bridge sees every branch: `snapshot()` reads it by its trigger text with its `open` state, `act()` opens it with `setOpen`, and `onOpenChange` reports `details.source === \"agent\"`. A step that names a control inside a closed branch opens the branch first. The bridge's `allow` callback refuses any step on `secrets`. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding toggles `TreeItemTrigger`'s open state (its caret swaps `.ds-tree-item-trigger-caret-right`/`-down` off it) on click/Space/Enter, showing or hiding the matching `TreeItemContent` `<ul role=\"group\">`. Per `docs/absorption/corrections.md`'s batch-13 row this is deliberately as far as it goes — there's no roving tabindex or arrow-key expand/collapse to replicate; Tab visits every trigger and that's the accepted, shipped behavior.",
@@ -1440,6 +1446,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "In a card",
         description: "Tabs as a card's own internal navigation, not a page-level one.",
       },
+      {
+        demo: "tabs/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the tabs by the list's `aria-label` with the selected value and the tabs as items, `act()` selects one by its label or value, and `onValueChange` reports `details.source === \"agent\"`. A step that names a control behind a closed tab opens that tab first. The bridge's `allow` callback refuses any step that opens Billing. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding needs single-selection state on the trigger row: clicking a `TabsTrigger` sets its `aria-selected` to `true` (and every sibling's to `false`), swaps which `TabsContent` panel is shown, and moves roving `tabindex` (0 on the selected trigger, -1 elsewhere) so arrow keys — not Tab — move focus and change the selection along `data-orientation`. Note the collision named in `docs/absorption/corrections.md`'s batch-9 row: `<ds-tabs>` (`components/ds-tabs.js`) is a different, bare tab-button implementation (`.ds-tabs__tab`/`.ds-tabpane`) that happens to share this component's bare `.ds-tabs` root class with a conflicting `display`/`flex-direction` default — deliberately left unresolved, so `<ds-tabs>` does not cover `TabsPrimitive` and the two must not be mixed on the same root.",
@@ -1782,6 +1794,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Three rows, one open at mount. `defaultValue` takes the item's `value`, not its index.",
       },
+      {
+        demo: "accordion/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists the accordion with its open values and its sections as items, `act()` opens a section named by its label (`{ ref: \"Budget\", action: \"open\" }`), and `onValueChange` reports `details.source === \"agent\"`. A step that names a control inside a closed section opens the section first. The bridge's `allow` callback refuses any step on Contract. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "A from-scratch binding must toggle `aria-expanded` on `.ds-accordion-trigger` on click — the down/up chevron icons key off `[aria-expanded=\"true\"]` — and show or hide the matching `.ds-accordion-content` by swapping `data-open`/`data-closed` on it. Unless every item is allowed to stay open, the same click handler has to close any other item's panel, since only one accordion item opens at a time by default.",
@@ -1818,6 +1836,12 @@ export const COMPONENTS: ComponentDoc[] = [
         title: "Controlled",
         description:
           "Driving `open` yourself lets the toggle live outside the collapsible — here a show-more button beneath the list.",
+      },
+      {
+        demo: "collapsible/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads each collapsible by its trigger's text with its `open` state, `act()` opens it with `setOpen`, and `onOpenChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step on \"Access token\". The demo's own buttons sit in `data-agent-hidden`.",
       },
     ],
     parts: {
@@ -3931,7 +3955,7 @@ export const COMPONENTS: ComponentDoc[] = [
         demo: "select/basic",
         title: "Basic",
         description:
-          "Pass `items` on the root: without it `SelectValue` renders the raw value (`next`) rather than the selected item's label (`Next.js`).",
+          "Pass `items` on the root when the closed trigger should show something other than the item's own text (`+33` for \"France (+33)\"); without it `SelectValue` shows the selected item's text, read from the `SelectItem` children.",
       },
       {
         demo: "select/grouped",
@@ -3958,6 +3982,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Past the popup's `--available-height` the list scrolls and the arrow buttons appear on their own. The selected item still opens over the trigger, so the current answer stays put instead of jumping to the top of a long list.",
       },
+      {
+        demo: "select/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` reads the select by its label with its value and items, `act()` picks an item by its label or value, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that picks Production, so the target never moves there. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       Select:
@@ -3965,7 +3995,7 @@ export const COMPONENTS: ComponentDoc[] = [
       SelectTrigger:
         'Full-width by default. It has `role="combobox"`, which is not named from its content, so it points `aria-labelledby` at the SelectValue it renders — passing your own `aria-label` overrides that.',
       SelectValue:
-        "Prints the label for the current value by looking it up in the root's `items`; with no `items` it prints the raw value. `placeholder` covers the empty state, and a function child replaces both.",
+        "Prints the label for the current value: the root's `items` entry when there is one, else the selected item's text. `placeholder` covers the empty state, and a function child (which receives the value) replaces both.",
       SelectContent:
         "Portals the popup and sizes it to `--anchor-width`, so a wide trigger gives a wide list. `alignItemWithTrigger` (default) aligns the selected item over the trigger and disables the open animation.",
       SelectLabel:

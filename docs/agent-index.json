@@ -752,6 +752,10 @@
         {
           "demo": "tree/basic",
           "title": "A file tree"
+        },
+        {
+          "demo": "tree/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1137,6 +1141,10 @@
         {
           "demo": "tabs/in-card",
           "title": "In a card"
+        },
+        {
+          "demo": "tabs/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1416,6 +1424,10 @@
         {
           "demo": "accordion/basic",
           "title": "Basic"
+        },
+        {
+          "demo": "accordion/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -1446,6 +1458,10 @@
         {
           "demo": "collapsible/controlled",
           "title": "Controlled"
+        },
+        {
+          "demo": "collapsible/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
@@ -3048,6 +3064,10 @@
         {
           "demo": "select/long-list",
           "title": "Long lists"
+        },
+        {
+          "demo": "select/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
