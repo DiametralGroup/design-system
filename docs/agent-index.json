@@ -2714,6 +2714,10 @@
         {
           "demo": "progress/upload-queue",
           "title": "Upload queue"
+        },
+        {
+          "demo": "progress/agent",
+          "title": "Read by an agent"
         }
       ]
     },

@@ -3500,6 +3500,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "Several tasks in one list, with the finished bar recoloured off the root's `data-complete` attribute rather than a comparison at the call site. The function child on `ProgressValue` is what lets the completed row read `Done` instead of `100%`.",
       },
+      {
+        demo: "progress/agent",
+        title: "Read by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge reads a progress bar and a `Meter` by their labels and values — a reading it can report back after the app moves it. Neither has an action, so the step that tries to finish the export is refused by the bridge itself. Covers `Meter` too. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       Progress:

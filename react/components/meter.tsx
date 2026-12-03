@@ -1,8 +1,20 @@
 "use client"
 
-import { Meter as MeterPrimitive } from "@base-ui/react/meter"
+// Owned here since ADR 0004: built on UI SDK rather than incoming's Base UI
+// meter, so the agent bridge reads its value (a meter has no actions). Same
+// exports, same `.ds-meter*` classes and `data-slot`s, same `tone` axis and
+// value/min/max/format props.
+import * as React from "react"
+import {
+  Meter as MeterPrimitive,
+  MeterIndicator as MeterIndicatorPrimitive,
+  MeterLabel as MeterLabelPrimitive,
+  MeterTrack as MeterTrackPrimitive,
+  MeterValue as MeterValuePrimitive,
+} from "@ui-sdk/react/meter"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { authorWins } from "../lib/ui-sdk.js"
 import { cn } from "../lib/utils.js"
 
 // Tone rides on the root as --tone so the internally-rendered indicator can
@@ -26,66 +38,106 @@ const meterVariants = cva("ds-meter", {
 // DiametralGroup addition: the tone union as a named export.
 export type MeterTone = NonNullable<VariantProps<typeof meterVariants>["tone"]>
 
+type Slotted = { className?: string; "data-slot"?: string }
+
+// DiametralGroup addition: the props type, named for callers.
+export type MeterProps = Omit<
+  React.ComponentProps<typeof MeterPrimitive>,
+  "className" | "children"
+> &
+  VariantProps<typeof meterVariants> &
+  Slotted & { children?: React.ReactNode }
+
 function Meter({
   className,
   children,
   tone,
+  render,
+  "data-slot": dataSlot = "meter",
   ...props
-}: MeterPrimitive.Root.Props & VariantProps<typeof meterVariants>) {
+}: MeterProps) {
   return (
-    <MeterPrimitive.Root
-      data-slot="meter"
+    <MeterPrimitive
       className={cn(meterVariants({ tone }), className)}
       {...props}
+      render={authorWins("div", { "data-slot": dataSlot }, render)}
     >
       {children}
       <MeterTrack>
         <MeterIndicator />
       </MeterTrack>
-    </MeterPrimitive.Root>
+    </MeterPrimitive>
   )
 }
 
-function MeterTrack({ className, ...props }: MeterPrimitive.Track.Props) {
+function MeterTrack({
+  className,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof MeterTrackPrimitive>, "className"> &
+  Slotted) {
   return (
-    <MeterPrimitive.Track
-      data-slot="meter-track"
+    <MeterTrackPrimitive
       className={cn("ds-meter-track", className)}
       {...props}
+      render={authorWins("div", { "data-slot": "meter-track" }, render)}
     />
   )
 }
 
 function MeterIndicator({
   className,
+  render,
   ...props
-}: MeterPrimitive.Indicator.Props) {
+}: Omit<React.ComponentProps<typeof MeterIndicatorPrimitive>, "className"> &
+  Slotted) {
   return (
-    <MeterPrimitive.Indicator
-      data-slot="meter-indicator"
+    <MeterIndicatorPrimitive
       className={cn("ds-meter-indicator", className)}
       {...props}
+      render={authorWins("div", { "data-slot": "meter-indicator" }, render)}
     />
   )
 }
 
-function MeterLabel({ className, ...props }: MeterPrimitive.Label.Props) {
+function MeterLabel({
+  className,
+  render,
+  ...props
+}: Omit<React.ComponentProps<typeof MeterLabelPrimitive>, "className"> &
+  Slotted) {
   return (
-    <MeterPrimitive.Label
-      data-slot="meter-label"
+    <MeterLabelPrimitive
       className={cn("ds-meter-label", className)}
       {...props}
+      render={authorWins("span", { "data-slot": "meter-label" }, render)}
     />
   )
 }
 
-function MeterValue({ className, ...props }: MeterPrimitive.Value.Props) {
+/** Base UI's function child: the formatted value and the raw one. */
+type MeterValueRender = (formatted: string, value: number) => React.ReactNode
+
+function MeterValue({
+  className,
+  render,
+  children,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof MeterValuePrimitive>,
+  "className" | "children"
+> &
+  Slotted & { children?: React.ReactNode | MeterValueRender }) {
   return (
-    <MeterPrimitive.Value
-      data-slot="meter-value"
+    <MeterValuePrimitive
       className={cn("ds-meter-value", className)}
       {...props}
-    />
+      render={authorWins("span", { "data-slot": "meter-value" }, render)}
+    >
+      {typeof children === "function"
+        ? (state) => children(state.text, state.value)
+        : children}
+    </MeterValuePrimitive>
   )
 }
 
