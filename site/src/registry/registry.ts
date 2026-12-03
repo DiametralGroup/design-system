@@ -3429,6 +3429,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           '`orientation="vertical"` switches the axis. `ToolbarSeparator` reads the root orientation and draws across it, so it needs no prop.',
       },
+      {
+        demo: "toolbar/agent",
+        title: "Operated by an agent",
+        description:
+          "Built on UI SDK, so the agent bridge sees it: `snapshot()` lists each `ToolbarButton` by its `aria-label` (it renders through Button), `act()` presses one, and `onClick` receives `details.source === \"agent\"`. The bridge's `allow` callback refuses any step that presses Delete. The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     parts: {
       Toolbar:

@@ -2668,6 +2668,10 @@
         {
           "demo": "toolbar/vertical",
           "title": "Vertical"
+        },
+        {
+          "demo": "toolbar/agent",
+          "title": "Operated by an agent"
         }
       ]
     },
