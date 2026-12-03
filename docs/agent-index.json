@@ -455,6 +455,10 @@
         {
           "demo": "rating/basic",
           "title": "Input and display"
+        },
+        {
+          "demo": "rating/agent",
+          "title": "Operated by an agent"
         }
       ]
     },

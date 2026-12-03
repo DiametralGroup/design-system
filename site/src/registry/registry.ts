@@ -587,6 +587,12 @@ export const COMPONENTS: ComponentDoc[] = [
         description:
           "One editable, one `readOnly` — the two states side by side.",
       },
+      {
+        demo: "rating/agent",
+        title: "Operated by an agent",
+        description:
+          "Each star is a UI SDK radio, so the agent bridge sees the rating as a radio group named by its label: `snapshot()` reads the score, `act()` sets it with `setValue`, and `onValueChange` reports `details.source === \"agent\"`. The bridge's `allow` callback refuses a score below 3 on \"Venue\". The demo's own buttons sit in `data-agent-hidden`.",
+      },
     ],
     wiring:
       "Built on the same radio-group mechanics, plus a hover preview: mouse-enter on an item has to visually fill up to that rank without committing the value, mouse-leave clears the preview back to the committed selection, and a click (or arrow-key move) commits it. `readOnly`/`disabled` must suppress both the hover preview and the click handler.",
