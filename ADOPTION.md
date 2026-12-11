@@ -6,10 +6,11 @@ element or a plain `<button>` is invisible to `snapshot()` and `act()`.
 
 | Status | Components |
 | --- | --- |
-| Agent-ready | `Switch` |
-| Next, in this order | `Button`, `Input`, `Textarea`, `Checkbox`, `RadioGroup`, `Select`, `Tabs`, `Dialog`, `AlertDialog`, `DropdownMenu` |
+| Agent-ready | `Accordion`, `AlertDialog`, `Autocomplete`, `Button`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Combobox`, `ContextMenu`, `Dialog`, `DropdownMenu`, `Form`, `HoverCard`, `Input`, `Menubar`, `NavigationMenu`, `NumberField`, `Popover`, `RadioGroup`, `Rating`, `Select`, `Sheet`, `Slider`, `SpeedDial`, `Switch`, `Tabs`, `Textarea`, `Toggle`, `ToggleGroup`, `Toolbar`, `Tooltip`, `Tree`, and everything that composes them (`IconButton`, `SplitButton`, `MultiSelect`, …) |
+| On UI SDK, nothing to operate | `Avatar`, `Meter`, `Progress` (read by the agent), `ScrollArea`, `Separator`; the presentational components that only take a `render` prop go through `react/lib/use-render.ts` |
+| Still on Base UI | `Drawer`, `Toast`, and `DirectionProvider` while they remain. `drawer.css` and `toast.css` (generated from incoming) are written against Base UI's CSS variables and data attributes, and Toast's API differs (`toast.add` vs UI SDK's `toast()`). Moving them needs a CSS change: raise it before starting. |
 
-Start with `Button`: every action an agent takes ends on one.
+`@base-ui/react` stays a dependency until those three are gone.
 
 Pinned: `@ui-sdk/core` and `@ui-sdk/react` at `0.1.0-beta.17`. The docs that match this version
 ship in `node_modules/@ui-sdk/react/docs/`: start at `llms.txt`, then open
@@ -38,7 +39,18 @@ The pilot is `react/components/switch.tsx`. Copy its shape.
    and one refused step. Copy `site/tests/switch-agent-regress.spec.ts`. Then run
    `npm run build`, then in `site/`: `npm run test:regress`, `test:a11y`, `test:visual`.
 
-Pitfalls the pilot hit:
+Pitfalls the migration hit:
+
+- **UI SDK writes some attributes after yours.** A part's own `data-slot` and `tabIndex` win
+  over the caller's, where Base UI let the caller win. Composites rely on the old order
+  (IconButton renames the slot, a Toolbar item takes `tabIndex={-1}`): pass them through
+  `authorWins()` from `react/lib/ui-sdk.ts`.
+- **Popups move to the top layer.** The `.ds-*-positioner` wrappers are gone; `data-side`
+  names the physical side. `declareUiSdkLayerFirst()` keeps UI SDK's adopted stylesheet below
+  the `.ds-*` layers.
+- **One control, one snapshot entry.** A `render={<Button/>}` trigger would be listed twice
+  (as a button and as the trigger); `react/lib/trigger-button.tsx` renders a plain button with
+  Button's classes instead.
 
 - **The same component can behave differently.** UI SDK's Switch never toggles on Enter (Enter
   submits the form); Space does. Read each page's Keyboard table, and record any change in the

@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/) — see [docs/versioning.m
 
 ## [2.0.0] — 2026-11-26
 
-**Agent-ready, starting with Switch.** The React layer moves onto UI SDK, whose agent bridge lets
+**Agent-ready.** The React layer moves onto UI SDK, whose agent bridge lets
 an AI agent read and operate the UI without screenshots ([ADR 0004](docs/adr/0004-ui-sdk-as-the-agent-substrate.md)).
 How to move the next component and wire the bridge in an app: [`ADOPTION.md`](ADOPTION.md).
 
@@ -14,6 +14,20 @@ How to move the next component and wire the bridge in an app: [`ADOPTION.md`](AD
 
 - **React 19 is required.** The peer range is `react >=19` / `react-dom >=19` (was `>=18`):
   `@ui-sdk/react` needs React 19.
+- **Every interactive React component except `Drawer` and `Toast` is built on UI SDK** instead
+  of Base UI; [`ADOPTION.md`](ADOPTION.md) has the list. Exports, props types, `.ds-*` classes
+  and `data-slot`s are kept. Behaviour that changes:
+  - Popups (Dialog, Sheet, Popover, Tooltip, HoverCard, menus) render in the top layer; the
+    `.ds-*-positioner` wrappers are gone.
+  - A `Button` whose `onClick` returns a Promise stays pending (`aria-busy`, `data-pending`)
+    until it settles.
+  - Select and Combobox show the chosen item's label when closed, not its raw value.
+  - Radios are `<button role="radio">`; Slider thumbs are native range inputs.
+  - Tooltip opens on hover and keyboard focus, not pointer focus; AlertDialog focuses Cancel.
+  - NavigationMenu and Toolbar move with the arrow keys and Home/End.
+  - `Form` is a native `<form>`: `errors`, `onClearErrors` and `validationMode` are ignored.
+  - Base UI-only props (`nativeButton`, `snapOnStep`, `thumbAlignment`, a trigger's `delay`)
+    are accepted and ignored.
 - **`Switch` is built on UI SDK** instead of Base UI. Same export, props type, `.ds-*` classes,
   `data-slot`s and `data-checked`/`data-unchecked`/`data-disabled`, so it looks the same.
   - The root is a `role="switch"` `<button>` (was a `<span>`), followed by a visually hidden
@@ -27,10 +41,13 @@ How to move the next component and wire the bridge in an app: [`ADOPTION.md`](AD
 - `Switch` is visible to the bridge: `snapshot()` reads it by its label, `act()` sets it, and
   `onCheckedChange` gets `details.source === "agent"` for an agent's change.
 - New dependencies, pinned exactly: `@ui-sdk/core` and `@ui-sdk/react` `0.1.0-beta.17`.
-- Docs: Switch's "Operated by an agent" example, where `allow()` visibly refuses one step.
+- Each of those components is visible to the bridge, and its docs page has an "Operated by an
+  agent" example where `allow()` visibly refuses one step, with a `*-agent-regress` spec.
 
 ### Fixed
 
+- Opening the DropdownMenu playground no longer blanks the page: a `DropdownMenuLabel` or
+  `ContextMenuLabel` outside a group renders a plain label row (Base UI threw error #31).
 - **Breadcrumb without Tailwind** no longer draws a "1." list marker over the first crumb
   (`ol.ds-breadcrumb-list { list-style: none }`).
 - **`starters/vite-react`** is ported from the 0.x API to this version and React 19: composed
