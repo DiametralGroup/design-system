@@ -53,8 +53,9 @@ function ToggleGroup({
   children,
   render,
   style,
+  "data-slot": dataSlot = "toggle-group",
   ...props
-}: ToggleGroupProps) {
+}: ToggleGroupProps & { "data-slot"?: string }) {
   return (
     <ToggleGroupPrimitive
       data-variant={variant}
@@ -65,7 +66,7 @@ function ToggleGroup({
       style={{ "--gap": spacing, ...(style as object) } as React.CSSProperties}
       className={cn("ds-toggle-group", className)}
       {...props}
-      render={authorWins("div", { "data-slot": "toggle-group" }, render)}
+      render={authorWins("div", { "data-slot": dataSlot }, render)}
     >
       <ToggleGroupContext.Provider
         value={{ variant, size, spacing, orientation }}
